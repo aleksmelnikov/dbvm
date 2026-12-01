@@ -3787,12 +3787,13 @@ libsdm.so
 #
 ################################################################################################
 
+# ZookeeperServer.tar.gz is no longer shipped; entry disabled.
 #0644 ./altibase_home/ZookeeperServer.tar.gz   ./ZookeeperServer.tar.gz
-[*-LINUX-*-*][*][S][*][*][0644][*]
-altibase_home/
-ZookeeperServer.tar.gz
-
-ZookeeperServer.tar.gz
+#[*-LINUX-*-*][*][S][*][*][0644][*]
+#altibase_home/
+#ZookeeperServer.tar.gz
+#
+#ZookeeperServer.tar.gz
 
 ################################################################################################
 #
