@@ -41,102 +41,170 @@ STAMP_SHARD = .shardcli-built
 STAMP_ACS   = .acs-built
 STAMP_ALA   = .ala-built
 
-lib: $(STAMP_ALA) $(UNIX_ODBC_SHLIB_PATH)
+# Temporary directories for extracting libalticore.a members.  Keeping them
+# per-target makes the static CLI archives independent under parallel make.
+UL_LIB_TMP = $(TARGET_DIR)/src/ul/lib
+ODBCCLI_STATIC_TMP = $(UL_LIB_TMP)/odbccli-static
+SHARDCLI_STATIC_TMP = $(UL_LIB_TMP)/shardcli-static
+ALA_STATIC_TMP = $(UL_LIB_TMP)/ala-static
+
+# Shared CLI libraries are not built on platforms without shared library support.
+ifeq "$(NEED_SHARED_LIBRARY)" "no"
+  ODBCCLI_SHARED_DEP =
+  SHARDCLI_SHARED_DEP =
+  ALA_SHARED_DEP =
+else
+  ODBCCLI_SHARED_DEP = $(ODBCCLI_SHLIB_PATH)
+  SHARDCLI_SHARED_DEP = $(SHARDCLI_SHLIB_PATH)
+  ALA_SHARED_DEP = $(ALA_SHLIB_PATH)
+endif
+
+# libacs_sl.so is not part of the default build (BUG-15883); use acslib_shared.
+lib: $(STAMP_ODBC) $(STAMP_SHARD) $(STAMP_ACS) $(STAMP_ALA) $(UNIX_ODBC_SHLIB_PATH)
 ifeq ($(compile64),1)
 lib: $(UNIX_ODBC64_SHLIB_PATH)
 endif
 
-$(STAMP_ODBC): $(ODBCCLI_OBJS) $(ODBCCLI_SHOBJS)
-	$(Q) -$(RM) $(ODBCCLI_LIB_PATH)
+# --- static CLI libraries -------------------------------------------------
+# The static archives contain libalticore.a members followed by the CLI
+# objects.  Extraction into per-target temporary directories avoids races
+# and stray *.o files in the source directory.
+
+$(ODBCCLI_LIB_PATH): $(ODBCCLI_OBJS)
+	$(Q) -$(RM) $@ $(ODBCCLI_STATIC_TMP)
+	$(Q) mkdir -p $(ODBCCLI_STATIC_TMP)
 ifeq "$(OS_TARGET)" "IBM_AIX"
   # BUG-31759
   # AIX needs X64 or X32 flag according to the compile bit
   ifeq ($(compile64),1)
-	$(Q) $(AR) -x -X64 $(ALTICORE_LIBDIR)/$(LIBPRE)alticore.$(LIBEXT)
+	$(Q) cd $(ODBCCLI_STATIC_TMP) && $(AR) -x -X64 $(ALTICORE_LIBDIR)/$(LIBPRE)alticore.$(LIBEXT)
   else
-	$(Q) $(AR) -x -X32 $(ALTICORE_LIBDIR)/$(LIBPRE)alticore.$(LIBEXT)
+	$(Q) cd $(ODBCCLI_STATIC_TMP) && $(AR) -x -X32 $(ALTICORE_LIBDIR)/$(LIBPRE)alticore.$(LIBEXT)
   endif
 else # ifneq "$(OS_TARGET)" "IBM_AIX"
-	$(Q) $(AR) -x $(ALTICORE_LIBDIR)/$(LIBPRE)alticore.$(LIBEXT)
+	$(Q) cd $(ODBCCLI_STATIC_TMP) && $(AR) -x $(ALTICORE_LIBDIR)/$(LIBPRE)alticore.$(LIBEXT)
 endif
-	$(Q) $(AR) $(ARFLAGS) $(ODBCCLI_LIB_PATH) *.$(OBJEXT) > /dev/null
-	$(Q) -$(RM) *.$(OBJEXT)
-	$(Q) $(AR) $(ARFLAGS) $(ODBCCLI_LIB_PATH) $(ODBCCLI_OBJS) > /dev/null
-	$(Q) echo " SO $(ODBCCLI_SHLIB_PATH)"
-ifeq "$(OS_TARGET)" "IBM_AIX"
-    # BUG-31647
-    ifeq ($(compile64),1)
-	$(Q) $(SOLINK.c) $(SOOUT)$(ODBCCLI_SHLIB_PATH) $(ODBCCLI_SHOBJS) $(LDROPT)$(ALTICORE_LIBDIR) $(ALTICORE_LIBDIR)/$(LIBPRE)alticore_pic.$(LIBEXT) $(LIBOPT)curses$(LIBAFT) $(CLFLAGS)
-    else
-	$(Q) $(SOLINK.cc) $(LIBDIRS) $(SOOUT)$(ODBCCLI_SHLIB_PATH) $(ODBCCLI_SHOBJS) $(LDROPT)$(ALTICORE_LIBDIR) $(ALTICORE_LIBDIR)/$(LIBPRE)alticore_pic.$(LIBEXT) $(LIBOPT)curses$(LIBAFT) $(LIBOPT)gcc_s$(LIBAFT) $(CLFLAGS)
-    endif # compile64=1
-else
-	$(Q) $(SOLINK.c) $(SOOUT)$(ODBCCLI_SHLIB_PATH) $(ODBCCLI_SHOBJS) $(LDROPT)$(ALTICORE_LIBDIR) $(ALTICORE_LIBDIR)/$(LIBPRE)alticore_pic.$(LIBEXT) $(CLFLAGS)
-endif # IBM_AIX
-	$(Q) touch $@
+	$(Q) echo " AR $@"
+	$(Q) $(AR) $(ARFLAGS) $@ $(ODBCCLI_STATIC_TMP)/*.$(OBJEXT) > /dev/null
+	$(Q) $(RM) $(ODBCCLI_STATIC_TMP)
+	$(Q) $(AR) $(ARFLAGS) $@ $(ODBCCLI_OBJS) > /dev/null
 
-$(STAMP_SHARD): $(STAMP_ODBC) $(SHARDCLI_OBJS) $(SHARDCLI_SHOBJS)
-	$(Q) -$(RM) $(SHARDCLI_LIB_PATH)
+$(SHARDCLI_LIB_PATH): $(SHARDCLI_OBJS)
+	$(Q) -$(RM) $@ $(SHARDCLI_STATIC_TMP)
+	$(Q) mkdir -p $(SHARDCLI_STATIC_TMP)
 ifeq "$(OS_TARGET)" "IBM_AIX"
   ifeq ($(compile64),1)
-	$(Q) $(AR) -x -X64 $(ALTICORE_LIBDIR)/$(LIBPRE)alticore.$(LIBEXT)
+	$(Q) cd $(SHARDCLI_STATIC_TMP) && $(AR) -x -X64 $(ALTICORE_LIBDIR)/$(LIBPRE)alticore.$(LIBEXT)
   else
-	$(Q) $(AR) -x -X32 $(ALTICORE_LIBDIR)/$(LIBPRE)alticore.$(LIBEXT)
+	$(Q) cd $(SHARDCLI_STATIC_TMP) && $(AR) -x -X32 $(ALTICORE_LIBDIR)/$(LIBPRE)alticore.$(LIBEXT)
   endif
 else # ifneq "$(OS_TARGET)" "IBM_AIX"
-	$(Q) $(AR) -x $(ALTICORE_LIBDIR)/$(LIBPRE)alticore.$(LIBEXT)
+	$(Q) cd $(SHARDCLI_STATIC_TMP) && $(AR) -x $(ALTICORE_LIBDIR)/$(LIBPRE)alticore.$(LIBEXT)
 endif
-	$(Q) $(AR) $(ARFLAGS) $(SHARDCLI_LIB_PATH) *.$(OBJEXT) > /dev/null
-	$(Q) -$(RM) *.$(OBJEXT)
-	$(Q) $(AR) $(ARFLAGS) $(SHARDCLI_LIB_PATH) $(SHARDCLI_OBJS) > /dev/null
-	$(Q) echo " SO $(SHARDCLI_SHLIB_PATH)"
+	$(Q) echo " AR $@"
+	$(Q) $(AR) $(ARFLAGS) $@ $(SHARDCLI_STATIC_TMP)/*.$(OBJEXT) > /dev/null
+	$(Q) $(RM) $(SHARDCLI_STATIC_TMP)
+	$(Q) $(AR) $(ARFLAGS) $@ $(SHARDCLI_OBJS) > /dev/null
+
+$(ACS_LIB_PATH): $(ACS_OBJS)
+	$(Q) -$(RM) $@
+	$(Q) echo " AR $@"
+	$(Q) $(AR) $(ARFLAGS) $@ $(ACS_OBJS) > /dev/null
+
+$(ALA_LIB_PATH): $(ALA_OBJS)
+	$(Q) -$(RM) $@ $(ALA_STATIC_TMP)
+	$(Q) mkdir -p $(ALA_STATIC_TMP)
+ifeq "$(OS_TARGET)" "IBM_AIX"
+	$(Q) $(AR) $(ARFLAGS) $@ $(ALA_OBJS)
+  ifeq ($(compile64),1)
+	$(Q) cd $(ALA_STATIC_TMP) && $(AR) -x -X64 $(ALTICORE_LIBDIR)/$(LIBPRE)alticore.$(LIBEXT)
+  else
+	$(Q) cd $(ALA_STATIC_TMP) && $(AR) -x -X32 $(ALTICORE_LIBDIR)/$(LIBPRE)alticore.$(LIBEXT)
+  endif
+	$(Q) echo " AR $@"
+	$(Q) $(AR) $(ARFLAGS) $@ $(ALA_STATIC_TMP)/*.$(OBJEXT) > /dev/null
+	$(Q) $(RM) $(ALA_STATIC_TMP)
+else # ifneq "$(OS_TARGET)" "IBM_AIX"
+	$(Q) cd $(ALA_STATIC_TMP) && $(AR) -x $(ALTICORE_LIBDIR)/$(LIBPRE)alticore.$(LIBEXT)
+	$(Q) echo " AR $@"
+	$(Q) $(AR) $(ARFLAGS) $@ $(ALA_STATIC_TMP)/*.$(OBJEXT) > /dev/null
+	$(Q) $(RM) $(ALA_STATIC_TMP)
+	$(Q) $(AR) $(ARFLAGS) $@ $(ALA_OBJS) > /dev/null
+endif
+
+# --- shared CLI libraries -------------------------------------------------
+$(ODBCCLI_SHLIB_PATH): $(ODBCCLI_SHOBJS)
+ifeq "$(NEED_SHARED_LIBRARY)" "no"
+	@echo "SKIP Shared Library Build"
+else
+	$(Q) -$(RM) $@
+	$(Q) echo " SO $@"
 ifeq "$(OS_TARGET)" "IBM_AIX"
     # BUG-31647
     ifeq ($(compile64),1)
-	$(Q) $(SOLINK.c) $(SOOUT)$(SHARDCLI_SHLIB_PATH) $(SHARDCLI_SHOBJS) $(LDROPT)$(ALTICORE_LIBDIR) $(ALTICORE_LIBDIR)/$(LIBPRE)alticore_pic.$(LIBEXT) $(LIBOPT)curses$(LIBAFT) $(CLFLAGS)
+	$(Q) $(SOLINK.c) $(SOOUT)$@ $(ODBCCLI_SHOBJS) $(LDROPT)$(ALTICORE_LIBDIR) $(ALTICORE_LIBDIR)/$(LIBPRE)alticore_pic.$(LIBEXT) $(LIBOPT)curses$(LIBAFT) $(CLFLAGS)
     else
-	$(Q) $(SOLINK.cc) $(LIBDIRS) $(SOOUT)$(SHARDCLI_SHLIB_PATH) $(SHARDCLI_SHOBJS) $(LDROPT)$(ALTICORE_LIBDIR) $(ALTICORE_LIBDIR)/$(LIBPRE)alticore_pic.$(LIBEXT) $(LIBOPT)curses$(LIBAFT) $(LIBOPT)gcc_s$(LIBAFT) $(CLFLAGS)
+	$(Q) $(SOLINK.c) $(LIBDIRS) $(SOOUT)$@ $(ODBCCLI_SHOBJS) $(LDROPT)$(ALTICORE_LIBDIR) $(ALTICORE_LIBDIR)/$(LIBPRE)alticore_pic.$(LIBEXT) $(LIBOPT)curses$(LIBAFT) $(LIBOPT)gcc_s$(LIBAFT) $(CLFLAGS)
     endif # compile64=1
 else
-	$(Q) $(SOLINK.c) $(SOOUT)$(SHARDCLI_SHLIB_PATH) $(SHARDCLI_SHOBJS) $(LDROPT)$(ALTICORE_LIBDIR) $(ALTICORE_LIBDIR)/$(LIBPRE)alticore_pic.$(LIBEXT) $(CLFLAGS)
+	$(Q) $(SOLINK.c) $(SOOUT)$@ $(ODBCCLI_SHOBJS) $(LDROPT)$(ALTICORE_LIBDIR) $(ALTICORE_LIBDIR)/$(LIBPRE)alticore_pic.$(LIBEXT) $(CLFLAGS)
 endif # IBM_AIX
-	$(Q) touch $@
+endif
 
-$(STAMP_ACS): $(STAMP_SHARD) $(ACS_OBJS) $(ACS_SHOBJS)
-	$(Q) echo " SO $(ACS_SHLIB_PATH)"
-	$(Q) $(SOLINK.c) $(SOOUT)$(ACS_SHLIB_PATH) $(ACS_SHOBJS) $(LDROPT)$(ALTICORE_LIBDIR) $(ALTICORE_LIBDIR)/$(LIBPRE)alticore_pic.$(LIBEXT) $(CLFLAGS)
-	$(Q) touch $@
-
+$(SHARDCLI_SHLIB_PATH): $(SHARDCLI_SHOBJS)
+ifeq "$(NEED_SHARED_LIBRARY)" "no"
+	@echo "SKIP Shared Library Build"
+else
+	$(Q) -$(RM) $@
+	$(Q) echo " SO $@"
 ifeq "$(OS_TARGET)" "IBM_AIX"
-$(STAMP_ALA): $(STAMP_ACS) $(ALA_OBJS) $(ALA_SHOBJS)
-	$(Q) -$(RM) $(ALA_LIB_PATH)
-	$(Q) $(AR) $(ARFLAGS) $(ALA_LIB_PATH) $(ALA_OBJS)
-ifeq ($(compile64),1)
-	$(Q) $(AR) -x -X64 $(ALTICORE_LIBDIR)/$(LIBPRE)alticore.$(LIBEXT)
+    # BUG-31647
+    ifeq ($(compile64),1)
+	$(Q) $(SOLINK.c) $(SOOUT)$@ $(SHARDCLI_SHOBJS) $(LDROPT)$(ALTICORE_LIBDIR) $(ALTICORE_LIBDIR)/$(LIBPRE)alticore_pic.$(LIBEXT) $(LIBOPT)curses$(LIBAFT) $(CLFLAGS)
+    else
+	$(Q) $(SOLINK.c) $(LIBDIRS) $(SOOUT)$@ $(SHARDCLI_SHOBJS) $(LDROPT)$(ALTICORE_LIBDIR) $(ALTICORE_LIBDIR)/$(LIBPRE)alticore_pic.$(LIBEXT) $(LIBOPT)curses$(LIBAFT) $(LIBOPT)gcc_s$(LIBAFT) $(CLFLAGS)
+    endif # compile64=1
 else
-	$(Q) $(AR) -x -X32 $(ALTICORE_LIBDIR)/$(LIBPRE)alticore.$(LIBEXT)
+	$(Q) $(SOLINK.c) $(SOOUT)$@ $(SHARDCLI_SHOBJS) $(LDROPT)$(ALTICORE_LIBDIR) $(ALTICORE_LIBDIR)/$(LIBPRE)alticore_pic.$(LIBEXT) $(CLFLAGS)
+endif # IBM_AIX
 endif
-	$(Q) $(AR) $(ARFLAGS) $(ALA_LIB_PATH) *.$(OBJEXT) > /dev/null
-	$(Q) $(RM) *.$(OBJEXT)
-	$(Q) echo " SO $(ALA_SHLIB_PATH)"
-	$(Q) $(SOLINK.c) $(SOOUT)$(ALA_SHLIB_PATH) $(ALA_SHOBJS) $(CLFLAGS) $(LDROPT)$(ALTICORE_LIBDIR) $(ALTICORE_LIBDIR)/$(LIBPRE)alticore_pic.$(LIBEXT)
-	$(Q) touch $@
+
+# libacs_sl.so is not part of the default build (BUG-15883).
+$(ACS_SHLIB_PATH): $(ACS_SHOBJS)
+ifeq "$(NEED_SHARED_LIBRARY)" "no"
+	@echo "SKIP Shared Library Build"
 else
-$(STAMP_ALA): $(STAMP_ACS) $(ALA_OBJS) $(ALA_SHOBJS)
-	$(Q) -$(RM) $(ALA_LIB_PATH)
-	$(Q) $(AR) -x $(ALTICORE_LIBDIR)/$(LIBPRE)alticore.$(LIBEXT)
-	$(Q) $(AR) $(ARFLAGS) $(ALA_LIB_PATH) *.$(OBJEXT) > /dev/null
-	$(Q) $(RM) *.$(OBJEXT)
-	$(Q) $(AR) $(ARFLAGS) $(ALA_LIB_PATH) $(ALA_OBJS) > /dev/null
-	$(Q) echo " SO $(ALA_SHLIB_PATH)"
-	$(Q) $(SOLINK.c) $(SOOUT)$(ALA_SHLIB_PATH) $(ALA_SHOBJS) $(CLFLAGS) $(LDROPT)$(ALTICORE_LIBDIR) $(ALTICORE_LIBDIR)/$(LIBPRE)alticore_pic.$(LIBEXT)
-	$(Q) touch $@
+	$(Q) -$(RM) $@
+	$(Q) echo " SO $@"
+	$(Q) $(SOLINK.c) $(SOOUT)$@ $(ACS_SHOBJS) $(LDROPT)$(ALTICORE_LIBDIR) $(ALTICORE_LIBDIR)/$(LIBPRE)alticore_pic.$(LIBEXT) $(CLFLAGS)
 endif
+
+$(ALA_SHLIB_PATH): $(ALA_SHOBJS)
+ifeq "$(NEED_SHARED_LIBRARY)" "no"
+	@echo "SKIP Shared Library Build"
+else
+	$(Q) -$(RM) $@
+	$(Q) echo " SO $@"
+	$(Q) $(SOLINK.c) $(SOOUT)$@ $(ALA_SHOBJS) $(CLFLAGS) $(LDROPT)$(ALTICORE_LIBDIR) $(ALTICORE_LIBDIR)/$(LIBPRE)alticore_pic.$(LIBEXT)
+endif
+
+# --- stamp targets --------------------------------------------------------
+$(STAMP_ODBC): $(ODBCCLI_LIB_PATH) $(ODBCCLI_SHARED_DEP)
+	$(Q) touch $@
+
+$(STAMP_SHARD): $(SHARDCLI_LIB_PATH) $(SHARDCLI_SHARED_DEP)
+	$(Q) touch $@
+
+$(STAMP_ACS): $(ACS_LIB_PATH)
+	$(Q) touch $@
+
+$(STAMP_ALA): $(ALA_LIB_PATH) $(ALA_SHARED_DEP)
+	$(Q) touch $@
 
 # ---------------------------------------------------------------
 #  Legacy developer targets: thin aliases kept for compatibility.
-#  All of them resolve to the file-based rules above, so they stay
-#  no-op on idle incremental runs just like the stamps do.
+#  File targets own the recipes, so these aliases build exactly the
+#  requested static/shared library.
 # ---------------------------------------------------------------
 .PHONY: odbccli odbccli_static odbccli_static_build
 .PHONY: odbccli_shared odbccli_shared_build
@@ -156,19 +224,11 @@ shardcli_static_build: $(SHARDCLI_LIB_PATH)
 shardcli_shared: $(SHARDCLI_SHLIB_PATH)
 
 acslib: $(STAMP_ACS)
-
 acslib_static: $(ACS_LIB_PATH)
-
-$(ACS_LIB_PATH): $(ACS_OBJS)
-
-acslib_shared:
-ifeq "$(NEED_SHARED_LIBRARY)" "no" # defined in pd/makefiles2/*.mk : only aix 4.x no
-	echo "SKIP Shared Library Build";
-else
+acslib_shared: $(ACS_SHLIB_PATH)
 acs_shared_build: $(ACS_SHLIB_PATH)
-endif
 
-alalib: $(ALA_LIB_PATH) $(ALA_SHLIB_PATH)
+alalib: $(ALA_LIB_PATH) $(ALA_SHARED_DEP)
 alalib_static: $(ALA_LIB_PATH)
 alalib_shared: $(ALA_SHLIB_PATH)
 ala_shared_build: $(ALA_SHLIB_PATH)
@@ -365,6 +425,7 @@ $(TARGET_DIR)/%_64.$(OBJEXT): $(DEV_DIR)/%.c
 clean:
 	-$(RM) core $(OBJS) *.d SunWS_cache .shobj
 	-$(RM) $(STAMP_ODBC) $(STAMP_SHARD) $(STAMP_ACS) $(STAMP_ALA)
+	-$(RM) $(UL_LIB_TMP)
 #	-$(RM) $(ODBCCLI_OBJS)
 #	-$(RM) $(ODBCCLI_SHOBJS)
 #	-$(RM) $(UNIX_ODBC_OBJS)
