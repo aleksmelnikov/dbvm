@@ -736,7 +736,7 @@ client_name:
 	@echo $(RELEASE_CLIENT_DIST_NAME)
 
 server_name:
-	@echo $(RELEASE_CLIENT_DIST_NAME)
+	@echo $(RELEASE_SERVER_DIST_NAME)
 
 # copy files for users
 pkgdistForDev: altibase_env.mk
