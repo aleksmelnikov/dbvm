@@ -807,7 +807,7 @@ ifeq "$(ALTI_CFG_OS)" "LINUX"
 	echo "=======  PATCH INFO  =======" >>$(PATCH_DIR)/patchinfo
 	uname -r >>$(PATCH_DIR)/patchinfo
 	echo "=======  COMPILER INFO  =======" >>$(PATCH_DIR)/patchinfo
-	LC_ALL=C gcc -v 2>&1 |grep -i "gcc version" >>$(PATCH_DIR)/patchinfo
+	LC_ALL=C gcc --version 2>&1 | head -n 1 >>$(PATCH_DIR)/patchinfo
 	getconf GNU_LIBC_VERSION >>$(PATCH_DIR)/patchinfo
 endif
 
