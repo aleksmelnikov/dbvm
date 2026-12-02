@@ -21,7 +21,7 @@ ALTICORE_HOME        := $(patsubst %/,%,$(ALTICORE_HOME))
 #
 # [1.1] WORK_DIR setup
 #
-WORK_DIR             := $(subst $(DEV_DIR)/, , $(CURDIR))
+WORK_DIR             := $(patsubst $(DEV_DIR)/%,%,$(CURDIR))
 WORK_DIR             := $(patsubst %/,%,$(WORK_DIR))
 
 #
