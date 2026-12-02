@@ -1561,6 +1561,13 @@ altijext
 lib
 altijext
 
+#0755 ./altibase_home/lib/libalticore.so                   ./lib/libalticore.so
+[*-LINUX-*-*][*][S][*][*][0755][SHL]
+altibase_home/lib
+alticore
+lib
+alticore
+
 # ut library & object 
 #0644 ./ut/util/lib/libaltiutil.a                         ./lib/libaltiutil.a
 [*][*][*][*][*][0644][ARL]
