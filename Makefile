@@ -469,6 +469,7 @@ tsm_test:
 
 clean:
 	$(MAKE) $(S) $(DIRS) SUBDIR_TARGET=clean
+	$(MAKE) $(S) -C tool/alemon clean
 	$(RM) $(ALTI_HOME)/lib/*.$(LIBEXT)
 	$(RM) $(ALTI_HOME)/lib/*.$(SOEXT)
 	$(RM) $(ALTI_HOME)/lib/*.$(OBJEXT)
