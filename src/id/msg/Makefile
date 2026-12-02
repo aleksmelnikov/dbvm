@@ -104,7 +104,8 @@ alint: $(SRCS:.cpp=.lint)
 
 clean:
 	$(RM) $(TARGET_DIR)/src/id/msg core *.d $(PRODUCT_PREFIX)genErrMsg \
-		SunWS_cache *.msb *.ih *~ .shobj $(BINS) genErrMsg.$(OBJEXT)
+		SunWS_cache *.msb *.ih *~ .shobj $(BINS) \
+		genErrMsg.$(OBJEXT) genErrMsgManual.$(OBJEXT)
 
 clean_bin:
 	$(RM) $(BINS)
