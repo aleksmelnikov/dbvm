@@ -156,12 +156,31 @@ build_dep() (
     # Go to the dep's source
     cd "${thirdparty_directory}/${name}-${ver}" || exit 1
 
-    # Clean up previous build if exists
-    if [ -f Makefile ]; then make distclean; fi
+    # OpenSSL 3 keeps absolute build paths in its Makefile and configdata.pm;
+    # a distclean from a different build root can fail. Remove its build
+    # products explicitly instead.
+    if [ "$name" = "openssl" ] && [ "${ver%%.*}" = "3" ]; then
+        rm -f configdata.pm Makefile builddata.pm installdata.pm
+        find . -type f \( -name '*.o' -o -name '*.d' -o -name '*.a' \
+            -o -name '*.so' -o -name '*.so.*' \) -delete
+    elif [ -f Makefile ]; then
+        # Other dependencies provide a working distclean.
+        make distclean
+    fi
 
-    # Specific fix for Flex
+    # Specific fix for Flex. autoupdate requires autoconf >= 2.72; on older
+    # systems skip the update and use the shipped configure.
     if [ "$name" = "flex" ] && command -v autoupdate >/dev/null 2>&1; then
-        autoupdate
+        autoconf_line=$(autoconf --version | head -1)
+        autoconf_ver=${autoconf_line##* }
+        autoconf_major=${autoconf_ver%%.*}
+        autoconf_rest=${autoconf_ver#*.}
+        autoconf_minor=${autoconf_rest%%.*}
+
+        if [ "${autoconf_major}" -gt 2 ] ||
+           { [ "${autoconf_major}" -eq 2 ] && [ "${autoconf_minor}" -ge 72 ]; }; then
+            autoupdate
+        fi
     fi
 
     # Specific fix for Openssl-1.0.2o
