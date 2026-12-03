@@ -48,14 +48,12 @@ EOF
 
     ;;
 'create')
-rm -f live-altibase.txt;
-${ISQL}  << EOF
-spool  live-altibase.txt;
+if ${ISQL} << EOF > /dev/null 2>&1
+quit;
 EOF
-if [ -f live-altibase.txt ]; then
+then
    echo " server is running !!!! \n "
-   echo " you must shutdown first before server create " 
-   rm -f live-altibase.txt;
+   echo " you must shutdown first before server create "
 else
 	${ADMIN} << EOF
 startup process;
