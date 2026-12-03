@@ -13,7 +13,7 @@ endif
 CLI_DIRS += msg util
 
 include $(ALTIDEV_HOME)/makefiles/moddep-common.mk
-DIRS += checkServer altiProfile aheartbeat adapter
+DIRS += checkServer altiProfile aheartbeat adapter lock-check
 
 CLI_DIRS += iloader3 isql utm altiWrap package altiMon
 

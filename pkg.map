@@ -457,6 +457,13 @@ killCheckServer
 bin
 killCheckServer
 
+#0755 ./altibase_home/bin/lock-check                           ./bin/lock-check
+[*][*][S][*][*][0755][EXE]
+altibase_home/bin
+lock-check
+bin
+lock-check
+
 #0755 ./altibase_home/bin/dumpla                                ./bin/dumpla
 [*][*][S][*][*][0755][EXE]
 altibase_home/bin
