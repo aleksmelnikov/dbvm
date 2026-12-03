@@ -220,7 +220,10 @@ if [ "${skip_dep}" = "no" ]; then
     build_dep "bison"   "${bison_ver}"
     build_dep "flex"    "${flex_ver}"    "--enable-shared=no"
     build_dep "re2c"    "${re2c_ver}"
-    build_dep "openssl" "${openssl_ver}" "-fPIC shared" "./config" "install_sw"
+    # no-asm: some target toolchains cannot assemble the AVX512 IFMA
+    # instructions used by OpenSSL 3.5 asm. The bundled OpenSSL is a
+    # build-time dependency; runtime SSL uses the system OpenSSL.
+    build_dep "openssl" "${openssl_ver}" "-fPIC shared no-asm" "./config" "install_sw"
     build_dep "ncurses" "${ncurses_ver}" "--without-ada --without-manpages --without-tests --disable-db-install --without-debug --enable-overwrite --without-progs CFLAGS=-fPIC"
   } > "${current_directory}/build.dep.log" 2>&1
 else
