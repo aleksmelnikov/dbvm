@@ -29,6 +29,7 @@ contains `build.sh` and `pkg/`.
    - [6.3 Installed files and environment](#63-installed-files-and-environment)
    - [6.4 Server package check](#64-server-package-check)
    - [6.5 Client package check](#65-client-package-check)
+   - [6.6 Automated validation](#66-automated-validation)
 7. [Known notes](#7-known-notes)
 8. [License](#8-license)
 
@@ -65,8 +66,9 @@ target. Current targets:
 4. Astra Linux 1.8.7: compile, then DEB.
 
 The target metadata is defined in `pkg/native/docker/targets.sh`: image
-tags, Dockerfiles, output subdirectory, RPM dist tag, Debian release tag and
-release groups. Add a row there after adding the Dockerfiles for a new target.
+tags, Dockerfiles, output subdirectory, RPM dist tag, Debian release tag,
+release groups and the clean test image. Add a row there after adding the
+Dockerfiles for a new target.
 
 By default the `release` group is built. Select a subset with `--group` or
 `--target`; `--skip-compile` packages the current staging and requires exactly
@@ -621,6 +623,43 @@ profile sets the client home instead.
 
 For the SSL check, configure the server as described in section 5, start it,
 connect with `is` over SSL and run the same query.
+
+### 6.6 Automated validation
+
+`pkg/native/validate.sh` installs the built packages in the target's clean
+`test_image`, checks the package and DB Link files, then creates a database,
+runs a sysdba query, a client TCP query and an SSL query.
+
+```bash
+./pkg/native/validate.sh --version 7.3.0 --release 1 --target redos8
+./pkg/native/validate.sh --version 7.3.0 --release 1 --target astra1.8.7
+./pkg/native/validate.sh --version 7.3.0 --release 1 --group certified
+```
+
+The default test image is defined in `targets.sh`; override it for a single
+target when testing another build of the same OS:
+
+```bash
+./pkg/native/validate.sh --version 7.3.0 --release 1 \
+    --target redos8 \
+    --test-image registry.red-soft.ru/ubi8/ubi:8.0.4-261215
+```
+
+The server TCP and SSL ports default to 20300 and 20443. Use `--port` and
+`--ssl-port` to check another pair:
+
+```bash
+./pkg/native/validate.sh --version 7.3.0 --release 1 --target redos8 \
+    --port 20301 --ssl-port 20444
+```
+
+The script handles RPM `tsflags=nodocs` and the Debian/Astra
+`path-exclude /usr/share/doc/*` setting in the test container. A successful
+run ends with:
+
+```text
+VALIDATION OK: target=<target> format=<rpm|deb>
+```
 
 ## 7. Known notes
 
