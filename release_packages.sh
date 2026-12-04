@@ -3,10 +3,12 @@
 # Copyright (c) 2026 DBVM (dbvm.com)
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-# Build and package DBVM for all targets in pkg/native/docker/targets.sh.
+# Build and package selected DBVM targets from pkg/native/docker/targets.sh.
 #
-# Example:
+# Examples:
 #   ./release_packages.sh --version 7.3.0 --release 1 --jobs 4
+#   ./release_packages.sh --version 7.3.0 --release 1 --group certified
+#   ./release_packages.sh --version 7.3.0 --release 1 --target redos8
 #
 # Example with the Git revision in the release:
 #   sha=$(git rev-parse --short HEAD)
@@ -14,6 +16,7 @@
 #
 # --version and --release are required.
 # --jobs is optional; when set, it is passed to the compile stage as -j N.
+# --skip-compile packages the existing staging and requires one target.
 #
 # Packages are written under target/packages; the subdirectories are
 # defined in pkg/native/docker/targets.sh.
@@ -27,11 +30,15 @@ set -e  # Exit immediately if a command exits with a non-zero status
 readonly ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 readonly COMPILE="${ROOT}/pkg/native/docker/docker_compile.sh"
 readonly PACKAGE="${ROOT}/pkg/native/docker/docker_package.sh"
+readonly GROUP_NAMES="base certified release rpm deb all"
 . "${ROOT}/pkg/native/docker/targets.sh"
 
 VERSION=
 RELEASE=
 JOBS=
+SKIP_COMPILE=no
+SELECTED_TARGETS=()
+SELECTED_GROUPS=()
 
 #===============================================================================
 #  Help
@@ -39,17 +46,28 @@ JOBS=
 
 show_help() {
     cat <<EOF
-Usage: release_packages.sh --version VERSION --release RELEASE [--jobs N]
-
-Builds native packages for every target in pkg/native/docker/targets.sh:
-
-$(for entry in "${TARGETS[@]}"; do printf '  %s\n' "${entry%%|*}"; done)
+Usage: release_packages.sh --version VERSION --release RELEASE [options]
 
 Options:
   --version VERSION   upstream product version, for example 7.3.0
   --release RELEASE   package revision, for example 1
   --jobs N            parallel build jobs (passed to docker_compile.sh)
+  --target TARGET     target key, may be repeated
+  --group GROUP       target group: base, certified, release, rpm, deb, all
+                      may be repeated or comma-separated (default: release)
+  --skip-compile      package existing staging; requires one target
   -h, --help          show this help
+
+Targets:
+$(for entry in "${TARGETS[@]}"; do printf '  %s\n' "${entry%%|*}"; done)
+
+Groups:
+  base       Rocky Linux 9, Debian 12
+  certified  RED OS 8, Astra Linux 1.8.7
+  release    base + certified (default)
+  rpm        all RPM targets
+  deb        all DEB targets
+  all        every target in targets.sh
 EOF
 }
 
@@ -79,6 +97,26 @@ while [ "$#" -gt 0 ]; do
             JOBS=$2
             shift 2
             ;;
+        --target)
+            [ "$#" -ge 2 ] || error_exit "option $1 requires an argument"
+            SELECTED_TARGETS+=("$2")
+            shift 2
+            ;;
+        --group)
+            [ "$#" -ge 2 ] || error_exit "option $1 requires an argument"
+            IFS=',' read -r -a groups <<< "$2"
+            for group in "${groups[@]}"; do
+                case ",${GROUP_NAMES// /,}," in
+                    *",${group},"*) SELECTED_GROUPS+=("$group") ;;
+                    *) error_exit "unknown group: $group" ;;
+                esac
+            done
+            shift 2
+            ;;
+        --skip-compile)
+            SKIP_COMPILE=yes
+            shift
+            ;;
         -h|--help)
             show_help
             exit 0
@@ -95,17 +133,67 @@ done
 [ -x "$PACKAGE" ] || error_exit "missing executable: $PACKAGE"
 
 #===============================================================================
+#  Select targets
+#===============================================================================
+
+if [ "${#SELECTED_TARGETS[@]}" -gt 0 ]; then
+    selected=()
+    for requested in "${SELECTED_TARGETS[@]}"; do
+        found=0
+        for entry in "${TARGETS[@]}"; do
+            target_parse "$entry" || error_exit "invalid target row: $entry"
+            if [ "$target_key" = "$requested" ]; then
+                selected+=("$entry")
+                found=1
+                break
+            fi
+        done
+        [ "$found" = 1 ] || error_exit "unknown target: $requested"
+    done
+else
+    [ "${#SELECTED_GROUPS[@]}" -gt 0 ] || SELECTED_GROUPS=(release)
+    selected=()
+    for entry in "${TARGETS[@]}"; do
+        target_parse "$entry" || error_exit "invalid target row: $entry"
+        matched=0
+        for group in "${SELECTED_GROUPS[@]}"; do
+            if [ "$group" = "all" ]; then
+                matched=1
+                break
+            fi
+            case ",${target_groups}," in
+                *",${group},"*)
+                    matched=1
+                    break
+                    ;;
+            esac
+        done
+        [ "$matched" = 1 ] && selected+=("$entry")
+    done
+    [ "${#selected[@]}" -gt 0 ] || \
+        error_exit "no targets matched groups: ${SELECTED_GROUPS[*]}"
+fi
+
+if [ "$SKIP_COMPILE" = "yes" ] && [ "${#selected[@]}" -ne 1 ]; then
+    error_exit "--skip-compile requires exactly one selected target"
+fi
+
+#===============================================================================
 #  Main Execution Flow
 #===============================================================================
 
-for entry in "${TARGETS[@]}"; do
+for entry in "${selected[@]}"; do
     target_parse "$entry" || error_exit "invalid target row: $entry"
 
-    echo "==> ${target_name}: compile"
-    if [ -n "$JOBS" ]; then
-        "$COMPILE" --target "$target_key" --jobs "$JOBS"
+    if [ "$SKIP_COMPILE" = "no" ]; then
+        echo "==> ${target_name}: compile"
+        if [ -n "$JOBS" ]; then
+            "$COMPILE" --target "$target_key" --jobs "$JOBS"
+        else
+            "$COMPILE" --target "$target_key"
+        fi
     else
-        "$COMPILE" --target "$target_key"
+        echo "==> ${target_name}: compile skipped"
     fi
 
     case "$target_format" in

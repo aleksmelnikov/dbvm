@@ -65,8 +65,18 @@ target. Current targets:
 4. Astra Linux 1.8.7: compile, then DEB.
 
 The target metadata is defined in `pkg/native/docker/targets.sh`: image
-tags, Dockerfiles, output subdirectory, RPM dist tag and Debian release
-tag. Add a row there after adding the Dockerfiles for a new target.
+tags, Dockerfiles, output subdirectory, RPM dist tag, Debian release tag and
+release groups. Add a row there after adding the Dockerfiles for a new target.
+
+By default the `release` group is built. Select a subset with `--group` or
+`--target`; `--skip-compile` packages the current staging and requires exactly
+one target:
+
+```bash
+./release_packages.sh --version 7.3.0 --release 1 --group certified
+./release_packages.sh --version 7.3.0 --release 1 --target redos8
+./release_packages.sh --version 7.3.0 --release 1 --target redos8 --skip-compile
+```
 
 Packages are written to `<source>/target/packages`:
 
