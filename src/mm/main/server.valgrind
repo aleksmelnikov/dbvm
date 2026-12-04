@@ -6,12 +6,29 @@
 ADMIN="${ALTIBASE_HOME}/bin/isql -u sys -p MANAGER -sysdba"
 ISQL="${ALTIBASE_HOME}/bin/isql -s localhost -u sys -p MANAGER -silent"
 
+lock_check="${ALTIBASE_HOME}/bin/lock-check"
+
 if [ "$1" = "status" ]; then
 	MODE=`echo $* | cut -f 2-4 -d ' '`
 	if [ "$MODE" = "status" ]; then
 		MODE=
 	fi
 fi
+
+server_is_running()
+{
+    if [ -x "$lock_check" ]; then
+        "$lock_check" "$ALTIBASE_HOME/conf/.forLock" >/dev/null 2>&1
+        case $? in
+            0) return 1 ;;
+            1) return 0 ;;
+        esac
+    fi
+
+    ${ISQL} << EOF > /dev/null 2>&1
+quit;
+EOF
+}
 
 case "$1" in
 'start')
