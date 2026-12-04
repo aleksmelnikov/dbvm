@@ -1,0 +1,12 @@
+Package: @PACKAGE@
+Version: @DEB_VERSION@
+Architecture: @ARCH@
+Maintainer: DBVM <support@dbvm.com>
+Section: database
+Priority: optional
+Homepage: https://dbvm.com/
+Installed-Size: @SIZE@
+Depends: @DEPENDS@
+@RECOMMENDS@
+Description: @SUMMARY@
+ @DESCRIPTION@

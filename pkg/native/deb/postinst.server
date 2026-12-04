@@ -1,0 +1,76 @@
+#!/bin/sh
+
+# Copyright (c) 2026 DBVM (dbvm.com)
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+set -e
+
+case "$1" in
+    configure)
+        getent group dbvm >/dev/null 2>&1 || groupadd -r dbvm
+        getent passwd dbvm >/dev/null 2>&1 || \
+            useradd -r -g dbvm -d /var/lib/dbvm -s /sbin/nologin -c "DBVM" dbvm
+
+        # Shared DBVM parents are accessible only to root and the dbvm group.
+        install -d -m 0750 -o root -g dbvm \
+            /usr/lib/dbvm \
+            /usr/lib/dbvm/@SERIES@ \
+            /etc/dbvm \
+            /etc/dbvm/@SERIES@
+
+        # Create the parent directories explicitly so the runtime user can
+        # create files directly below the series/server level.
+        install -d -m 0750 -o dbvm -g dbvm \
+            /var/lib/dbvm \
+            /var/lib/dbvm/@SERIES@ \
+            /var/lib/dbvm/@SERIES@/server \
+            /var/lib/dbvm/@SERIES@/server/dbs \
+            /var/lib/dbvm/@SERIES@/server/xlogs \
+            /var/lib/dbvm/@SERIES@/server/arch_logs
+        install -d -m 0750 -o dbvm -g dbvm \
+            /var/log/dbvm \
+            /var/log/dbvm/@SERIES@ \
+            /var/log/dbvm/@SERIES@/server \
+            /var/log/dbvm/@SERIES@/server/logs \
+            /var/log/dbvm/@SERIES@/server/trc
+
+        conf=/etc/dbvm/@SERIES@/server
+        if [ ! -e "$conf/altibase.properties" ] && \
+           [ ! -L "$conf/altibase.properties" ] && \
+           [ -f "$conf/altibase.properties.sample" ]; then
+            cp "$conf/altibase.properties.sample" "$conf/altibase.properties"
+            chmod 0640 "$conf/altibase.properties" || :
+            chown dbvm:dbvm "$conf/altibase.properties" || :
+        fi
+
+        # Altibase isql -sysdba compares the caller uid with the owner of
+        # $ALTIBASE_HOME. The server runs as dbvm, so the home directory
+        # itself must belong to dbvm; binaries and libraries stay root-owned.
+        chown dbvm:dbvm "/usr/lib/dbvm/@SERIES@/server" || :
+        find "/usr/lib/dbvm/@SERIES@/server" -mindepth 1 ! -type l \
+            -exec chown root:dbvm {} + || :
+        find "/usr/lib/dbvm/@SERIES@/server" -mindepth 1 -type l \
+            -exec chown -h root:dbvm {} + || :
+
+        # The service writes syspassword and runtime configuration here.
+        chown -R dbvm:dbvm "/etc/dbvm/@SERIES@/server" || :
+
+        # The service is not enabled or started on first install: the database
+        # must be created explicitly. On upgrade, try-restart preserves the
+        # previous running state.
+        if [ -d /run/systemd/system ]; then
+            systemctl daemon-reload >/dev/null 2>&1 || :
+            if [ -n "$2" ]; then
+                systemctl try-restart dbvm.service >/dev/null 2>&1 || :
+            fi
+        fi
+
+        echo "Run 'source /etc/profile.d/dbvm.sh' or re-login to update the environment."
+        ;;
+    abort-upgrade|abort-remove|abort-deconfigure)
+        ;;
+    *)
+        ;;
+esac
+
+exit 0

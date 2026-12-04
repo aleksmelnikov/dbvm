@@ -1,0 +1,24 @@
+#!/bin/sh
+
+# Copyright (c) 2026 DBVM (dbvm.com)
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+set -e
+
+case "$1" in
+    remove)
+        # Stop and disable only on real removal. On upgrade the service is
+        # left running and postinst performs try-restart after unpacking.
+        if [ -d /run/systemd/system ]; then
+            systemctl stop dbvm.service >/dev/null 2>&1 || :
+            systemctl disable dbvm.service >/dev/null 2>&1 || :
+        fi
+        ;;
+    deconfigure)
+        if [ -d /run/systemd/system ]; then
+            systemctl stop dbvm.service >/dev/null 2>&1 || :
+        fi
+        ;;
+esac
+
+exit 0

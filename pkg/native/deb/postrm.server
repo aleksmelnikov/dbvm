@@ -1,0 +1,34 @@
+#!/bin/sh
+
+# Copyright (c) 2026 DBVM (dbvm.com)
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+set -e
+
+case "$1" in
+    remove)
+        if [ -d /run/systemd/system ]; then
+            systemctl daemon-reload >/dev/null 2>&1 || :
+        fi
+        ;;
+    purge)
+        # Remove runtime-generated configuration. Files shipped in the .deb
+        # are removed by dpkg itself; /var/lib/dbvm is user data and is kept.
+        rm -f "/etc/dbvm/@SERIES@/server/altibase.properties"
+        rmdir --ignore-fail-on-non-empty \
+            "/etc/dbvm/@SERIES@/server" \
+            "/etc/dbvm/@SERIES@" \
+            "/etc/dbvm" \
+            "/var/log/dbvm/@SERIES@/server/logs" \
+            "/var/log/dbvm/@SERIES@/server/trc" \
+            "/var/log/dbvm/@SERIES@/server" \
+            "/var/log/dbvm/@SERIES@" \
+            "/var/log/dbvm" 2>/dev/null || :
+
+        if [ -d /run/systemd/system ]; then
+            systemctl daemon-reload >/dev/null 2>&1 || :
+        fi
+        ;;
+esac
+
+exit 0

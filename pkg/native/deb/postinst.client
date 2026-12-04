@@ -1,0 +1,32 @@
+#!/bin/sh
+
+# Copyright (c) 2026 DBVM (dbvm.com)
+# SPDX-License-Identifier: LGPL-3.0-or-later
+
+set -e
+
+case "$1" in
+    configure)
+        getent group dbvm >/dev/null 2>&1 || groupadd -r dbvm
+
+        install -d -m 0750 -o root -g dbvm \
+            /usr/lib/dbvm \
+            /usr/lib/dbvm/@SERIES@ \
+            /etc/dbvm \
+            /etc/dbvm/@SERIES@
+
+        chown root:dbvm "/usr/lib/dbvm/@SERIES@/client" || :
+        find "/usr/lib/dbvm/@SERIES@/client" ! -type l \
+            -exec chown root:dbvm {} + || :
+        find "/usr/lib/dbvm/@SERIES@/client" -type l \
+            -exec chown -h root:dbvm {} + || :
+        chown -R root:dbvm "/etc/dbvm/@SERIES@/client" || :
+        echo "Run 'source /etc/profile.d/dbvm-client.sh' or re-login to update the environment."
+        ;;
+    abort-upgrade|abort-remove|abort-deconfigure)
+        ;;
+    *)
+        ;;
+esac
+
+exit 0
