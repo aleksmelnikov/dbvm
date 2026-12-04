@@ -44,7 +44,9 @@ contains `build.sh` and `pkg/`.
 
 - Docker.
 - A source tree with `3rdparty/`.
-- Network access for the package images (`rockylinux:9`, `debian:12`).
+- Network access for the package images (`rockylinux:9`,
+  `registry.red-soft.ru/ubi8/ubi:8.0.3-261201`, `debian:12`,
+  `registry.astralinux.ru/astra/ubi18:1.8.7`).
 
 ## 2. Quick start
 
@@ -57,8 +59,10 @@ Build and package all targets from the repository root:
 The script runs, in table order, one compile and one package stage per
 target. Current targets:
 
-1. Rocky Linux: compile, then RPM.
-2. Debian: compile, then DEB.
+1. Rocky Linux 9: compile, then RPM.
+2. RED OS 8: compile, then RPM.
+3. Debian 12: compile, then DEB.
+4. Astra Linux 1.8.7: compile, then DEB.
 
 The target metadata is defined in `pkg/native/docker/targets.sh`: image
 tags, Dockerfiles, output subdirectory, RPM dist tag and Debian release
@@ -68,7 +72,9 @@ Packages are written to `<source>/target/packages`:
 
 ```text
 <source>/target/packages/rpm/el9/
+<source>/target/packages/rpm/red80/
 <source>/target/packages/deb/debian12/
+<source>/target/packages/deb/astra1.8.7/
 ```
 
 The order matters: every compile stage rewrites `altipkgdir_server` and
@@ -160,8 +166,12 @@ Output (relative to the source tree):
 ```text
 <source>/target/packages/rpm/el9/dbvm-server-<version>-<release>.el9.x86_64.rpm
 <source>/target/packages/rpm/el9/dbvm-client-<version>-<release>.el9.x86_64.rpm
+<source>/target/packages/rpm/red80/dbvm-server-<version>-<release>.red80.x86_64.rpm
+<source>/target/packages/rpm/red80/dbvm-client-<version>-<release>.red80.x86_64.rpm
 <source>/target/packages/deb/debian12/dbvm-server_<version>-<release>+deb12_amd64.deb
 <source>/target/packages/deb/debian12/dbvm-client_<version>-<release>+deb12_amd64.deb
+<source>/target/packages/deb/astra1.8.7/dbvm-server_<version>-<release>+astra1.8.7_amd64.deb
+<source>/target/packages/deb/astra1.8.7/dbvm-client_<version>-<release>+astra1.8.7_amd64.deb
 ```
 
 The Debian package version includes the target release tag, for example
@@ -401,6 +411,19 @@ rpm -ql dbvm-server
 rpm -ql dbvm-client
 ```
 
+For RED OS 8, use the RED OS image and the `rpm/red80` package directory:
+
+```bash
+docker run --rm -it \
+    --name dbvm-redos \
+    --entrypoint /bin/bash \
+    -v <source>/target/packages/rpm/red80:/pkgs:ro \
+    registry.red-soft.ru/ubi8/ubi:8.0.3-261201
+```
+
+Inside the container, the RPM install and inspection commands are the same as
+for Rocky Linux 9.
+
 ### 6.2 Debian 12 (DEB)
 
 Start the container from the source tree root:
@@ -427,6 +450,20 @@ dpkg -s dbvm-client
 dpkg -L dbvm-server
 dpkg -L dbvm-client
 ```
+
+For Astra Linux 1.8.7, use the Astra image and the `deb/astra1.8.7` package
+directory:
+
+```bash
+docker run --rm -it \
+    --name dbvm-astra \
+    --entrypoint /bin/bash \
+    -v <source>/target/packages/deb/astra1.8.7:/pkgs:ro \
+    registry.astralinux.ru/astra/ubi18:1.8.7
+```
+
+Inside the container, the DEB install and inspection commands are the same as
+for Debian 12.
 
 ### 6.3 Installed files and environment
 

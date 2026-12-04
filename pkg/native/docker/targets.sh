@@ -19,7 +19,9 @@
 
 TARGETS=(
     'rocky9|Rocky Linux 9|rpm|dbvm-compile:rocky9|rocky9-compile.Dockerfile|dbvm-pkg:rocky9|rocky9-pkg.Dockerfile|rpm/el9|el9|'
+    'redos8|RED OS 8|rpm|dbvm-compile:redos8|redos8-compile.Dockerfile|dbvm-pkg:redos8|redos8-pkg.Dockerfile|rpm/red80|red80|'
     'debian12|Debian 12|deb|dbvm-compile:debian12|debian12-compile.Dockerfile|dbvm-pkg:debian12|debian12-pkg.Dockerfile|deb/debian12||deb12'
+    'astra1.8.7|Astra Linux 1.8.7|deb|dbvm-compile:astra1.8.7|astra1.8.7-compile.Dockerfile|dbvm-pkg:astra1.8.7|astra1.8.7-pkg.Dockerfile|deb/astra1.8.7||astra1.8.7'
 )
 
 # Parse one target row into the target_* variables. Named read variables are
