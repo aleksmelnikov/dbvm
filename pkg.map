@@ -592,12 +592,12 @@ altiAudit
 bin
 altiAudit
 
-#0666 ./altibase_home/bin/altilinker.jar               ./bin/altilinker.jar
-#[*][*][S][*][*][0666][*]
-#altibase_home/bin
-#altilinker.jar
-#bin
-#altilinker.jar
+#0640 ./altibase_home/bin/altilinker.jar               ./bin/altilinker.jar
+[*][*][S][*][*][0640][*]
+altibase_home/bin
+altilinker.jar
+bin
+altilinker.jar
 
 #0755 ./altibase_home/bin/printkey                    ./bin/prinkey
 [*][*][S][*][*][0755][EXE]
@@ -1691,20 +1691,27 @@ altibaseMonitor_sl
 #  JAVA
 ##############################################################################
 
-# build, SUN SPARC java 5
-#0644 ./src/ul/ulj/lib/Altibase.jar                         ./lib/Altibase.jar
-#[*][*][*][*][*][0644][*]
-#src/ul/ulj/lib
-#Altibase.jar
-#lib
-#Altibase.jar
+# JDBC drivers for DB Link
+#0640 ./altibase_home/lib/Altibase.jar                    ./lib/Altibase.jar
+[*][*][S][*][*][0640][*]
+altibase_home/lib
+Altibase.jar
+lib
+Altibase.jar
 
-#0644 ./src/ul/ulj/lib/Altibase7_1.jar                       ./lib/Altibase7_1.jar
-#[*][*][*][*][*][0644][*]
-#src/ul/ulj/lib
-#Altibase7_1.jar
-#lib
-#Altibase7_1.jar
+#0640 ./altibase_home/lib/Altibase7_3.jar                 ./lib/Altibase7_3.jar
+[*][*][S][*][*][0640][*]
+altibase_home/lib
+Altibase7_3.jar
+lib
+Altibase7_3.jar
+
+#0640 ./altibase_home/lib/Altibase_t.jar                  ./lib/Altibase_t.jar
+[*][*][S][*][*][0640][*]
+altibase_home/lib
+Altibase_t.jar
+lib
+Altibase_t.jar
 
 # install files 
 #0644 ./install/altibase_env.mk                         ./install/altibase_env.mk
