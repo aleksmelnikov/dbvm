@@ -23,11 +23,13 @@ readonly repository_dir="$(cd "${current_dir}/../.." && pwd)"
 
 # Default values
 # VERSION is the product version (MAJOR.MINOR.PATCH).
+# RELEASE is the package build revision.
 # SERIES is MAJOR.MINOR and is used in the install path.
 component=""
 root=""
 dest=""
 version=""
+release=""
 series=""
 source_root="${repository_dir}"
 
@@ -38,13 +40,15 @@ source_root="${repository_dir}"
 # Function to display help message
 show_help() {
   echo "Usage: $0 --component server|client --root DIR --dest DIR"
-  echo "       --version VERSION --series SERIES [--source-root DIR]"
+  echo "       --version VERSION --release RELEASE --series SERIES"
+  echo "       [--source-root DIR]"
   echo ""
   echo "Options:"
   echo "  --component server|client  Component to stage (required)"
   echo "  --root DIR                 altipkg staging directory (required)"
   echo "  --dest DIR                 Output package root (required)"
   echo "  --version VERSION          Product version MAJOR.MINOR.PATCH (required)"
+  echo "  --release RELEASE          Package build revision (required)"
   echo "  --series SERIES            Install series MAJOR.MINOR (required)"
   echo "  --source-root DIR          Repository root (default: ${repository_dir})"
   echo "  -h, --help                 Show this help message and exit"
@@ -85,6 +89,11 @@ while [ "$#" -gt 0 ]; do
     --version)
       [ "$#" -ge 2 ] || { echo "Error: Option $1 requires an argument" >&2; exit 1; }
       version=$2
+      shift 2
+      ;;
+    --release)
+      [ "$#" -ge 2 ] || { echo "Error: Option $1 requires an argument" >&2; exit 1; }
+      release=$2
       shift 2
       ;;
     --series)
@@ -130,6 +139,7 @@ case "${dest}" in
     ;;
 esac
 [ -n "${version}" ] || { echo "Error: --version is required" >&2; exit 1; }
+[ -n "${release}" ] || { echo "Error: --release is required" >&2; exit 1; }
 [ -n "${series}" ] || { echo "Error: --series is required" >&2; exit 1; }
 [ -d "${root}" ] || { echo "Error: Staging directory not found: ${root}" >&2; exit 1; }
 [ "${dest}" != "${root}" ] || { echo "Error: --dest must differ from --root" >&2; exit 1; }
@@ -146,7 +156,7 @@ esac
 home_dir="/usr/lib/dbvm/${series}/${component}"
 conf_dir="/etc/dbvm/${series}/${component}"
 
-echo "==> Staging dbvm-${component}: VERSION=[${version}], SERIES=[${series}]"
+echo "==> Staging dbvm-${component}: VERSION=[${version}], RELEASE=[${release}], SERIES=[${series}]"
 
 rm -rf "${dest}"
 mkdir -p "${dest}${home_dir}" "${dest}${conf_dir}"
@@ -339,6 +349,7 @@ mkdir -p "${doc_dir}"
 cat > "${doc_dir}/VERSION" <<EOF
 NAME=dbvm-${component}
 VERSION=${version}
+RELEASE=${release}
 SERIES=${series}
 COMPONENT=${component}
 EOF

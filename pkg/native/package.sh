@@ -492,6 +492,7 @@ package_component() {
     --root "${staging_root}" \
     --dest "${component_root}" \
     --version "${version}" \
+    --release "${release}" \
     --series "${series}" \
     --source-root "${source_root}" >/dev/null
 
