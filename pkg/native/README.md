@@ -614,10 +614,9 @@ connect with `is` over SSL and run the same query.
 
 ## 7. Known notes
 
-- `3rdparty/SmartSSD/libsdm.so` is a PPC64 big-endian library. `strip` on
-  x86_64 cannot process it and logs a warning; the file is intentionally kept.
-- The DEB dependencies are generated with `dpkg-shlibdeps`; `libsdm.so` is
-  excluded from that analysis because of its foreign architecture.
+- `3rdparty/SmartSSD/libsdm.so` is a PPC64 big-endian library. RPM builds use
+  a strip wrapper that skips this file; DEB excludes it from `dpkg-shlibdeps`.
+  The file is intentionally kept.
 
 ## 8. License
 

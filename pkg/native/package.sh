@@ -329,6 +329,7 @@ package_rpm() {
   local -a rpmbuild_args=(
     -bb "${current_dir}/rpm/dbvm.spec"
     --define "_topdir ${topdir}"
+    --define "__strip ${current_dir}/rpm/dbvm-strip"
     --define "component ${component}"
     --define "pkgversion ${version}"
     --define "pkgrelease ${release}"

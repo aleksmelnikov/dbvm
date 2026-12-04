@@ -1,0 +1,18 @@
+#!/bin/sh
+#
+# Copyright (c) 2026 DBVM (dbvm.com)
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Wrapper for RPM's strip stage. The SmartSSD library is a prebuilt PPC64
+# big-endian blob; x86_64 strip cannot process it, and RedOS treats that as
+# a fatal build error.
+
+for arg in "$@"; do
+    case "$arg" in
+        */3rdparty/SmartSSD/libsdm.so)
+            exit 0
+            ;;
+    esac
+done
+
+exec /usr/bin/strip "$@"
