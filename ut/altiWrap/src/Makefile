@@ -97,7 +97,9 @@ else
 endif
 	$(Q) $(LD) $(LFLAGS) $(LIBDIRS) $(LDOUT)$@ $^ $(ALTIWRAP_DEP_LIBS)
 
-install: $(BINS)
+# The install recipe copies the static archive, so the archive is a
+# prerequisite even though the binary links from object files.
+install: $(BINS) $(ALTIWRAPARC)
 	$(COPY) $(ALTIWRAPARC) $(ALTI_HOME)/lib
 
 alint: $(SRCS:.cpp=.lint)

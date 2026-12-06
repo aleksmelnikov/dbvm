@@ -147,7 +147,9 @@ else
 endif
 	$(Q) $(LD) $(LFLAGS) $(LIBDIRS) $(LDOUT)$@ $^ $(UT_UTE_OBJS) $(ALTIPASSWD_DEP_LIBS)
 
-install: $(BINS)
+# The install recipe copies the static archive, so the archive is a
+# prerequisite even though the binary links from object files.
+install: $(BINS) $(ISQLARC)
 	$(COPY) $(ISQL_BAN) $(ALTI_HOME)/msg
 	$(COPY) $(ISQLARC) $(ALTI_HOME)/lib
 

@@ -108,13 +108,15 @@ else
 endif
 	$(Q) $(LD) $(LFLAGS) $(LIBDIRS) $(LDOUT)$@ $^ $(SHARDLOADER_DEP_LIBS)
 
+# The install recipes copy static archives, so the archives are
+# prerequisites even though the binaries link from object files.
 install: install_iloader install_shardloader
 
-install_iloader: $(ILOADER_BINS)
+install_iloader: $(ILOADER_BINS) $(ILOADERARC)
 	$(COPY) $(ILOADER_BAN) $(ALTI_HOME)/msg
 	$(COPY) $(ILOADERARC) $(ALTI_HOME)/lib
 
-install_shardloader: $(SHARDLOADER_BINS)
+install_shardloader: $(SHARDLOADER_BINS) $(SHARDLOADERARC)
 	$(COPY) $(SHARDLOADER_BAN) $(ALTI_HOME)/msg
 	$(COPY) $(SHARDLOADERARC) $(ALTI_HOME)/lib
 
