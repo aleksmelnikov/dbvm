@@ -20,10 +20,14 @@
 #  12  clean test image for installation checks
 
 TARGETS=(
-    'rocky9|Rocky Linux 9|rpm|dbvm-compile:rocky9|rocky9-compile.Dockerfile|dbvm-pkg:rocky9|rocky9-pkg.Dockerfile|rpm/el9|el9||base,rpm,release|rockylinux:9'
-    'redos8|RED OS 8|rpm|dbvm-compile:redos8|redos8-compile.Dockerfile|dbvm-pkg:redos8|redos8-pkg.Dockerfile|rpm/red80|red80||certified,rpm,release|registry.red-soft.ru/ubi8/ubi:8.0.3-261201'
-    'debian12|Debian 12|deb|dbvm-compile:debian12|debian12-compile.Dockerfile|dbvm-pkg:debian12|debian12-pkg.Dockerfile|deb/debian12||deb12|base,deb,release|debian:12'
-    'astra1.8.7|Astra Linux 1.8.7|deb|dbvm-compile:astra1.8.7|astra1.8.7-compile.Dockerfile|dbvm-pkg:astra1.8.7|astra1.8.7-pkg.Dockerfile|deb/astra1.8.7||astra1.8.7|certified,deb,release|registry.astralinux.ru/astra/ubi18:1.8.7'
+    'rocky9|Rocky Linux 9|rpm|dbvm-compile:rocky9|rocky9-compile.Dockerfile|dbvm-pkg:rocky9|rocky9-pkg.Dockerfile|rpm/el9|el9||base,rpm,release|rockylinux:9.0'
+    'rocky10|Rocky Linux 10|rpm|dbvm-compile:rocky10|rocky10-compile.Dockerfile|dbvm-pkg:rocky10|rocky10-pkg.Dockerfile|rpm/el10|el10||base,rpm,release|rockylinux/rockylinux:10.0'
+    'redos8|RED OS 8|rpm|dbvm-compile:redos8|redos8-compile.Dockerfile|dbvm-pkg:redos8|redos8-pkg.Dockerfile|rpm/red80|red80||certified,rpm,release|registry.red-soft.ru/ubi8/ubi:8.0.3-260922-amd64'
+    'redos7|RED OS 7.3|rpm|dbvm-compile:redos7|redos7-compile.Dockerfile|dbvm-pkg:redos7|redos7-pkg.Dockerfile|rpm/red73|el7||certified,rpm,release|registry.red-soft.ru/ubi7/ubi:7.3.7-260907'
+    'debian12|Debian 12|deb|dbvm-compile:debian12|debian12-compile.Dockerfile|dbvm-pkg:debian12|debian12-pkg.Dockerfile|deb/debian12||deb12|base,deb,release|debian:12.0'
+    'debian13|Debian 13|deb|dbvm-compile:debian13|debian13-compile.Dockerfile|dbvm-pkg:debian13|debian13-pkg.Dockerfile|deb/debian13||deb13|base,deb,release|debian:13.0'
+    'astra1.7|Astra Linux 1.7|deb|dbvm-compile:astra1.7|astra1.7-compile.Dockerfile|dbvm-pkg:astra1.7|astra1.7-pkg.Dockerfile|deb/astra1.7||astra1.7|certified,deb,release|registry.astralinux.ru/astra/ubi17:1.7.1-mg13.1.2'
+    'astra1.8|Astra Linux 1.8|deb|dbvm-compile:astra1.8|astra1.8-compile.Dockerfile|dbvm-pkg:astra1.8|astra1.8-pkg.Dockerfile|deb/astra1.8||astra1.8|certified,deb,release|registry.astralinux.ru/astra/ubi18:1.8.1'
 )
 
 # Parse one target row into the target_* variables. Named read variables are

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
 # rocky9-pkg.Dockerfile
-FROM rockylinux:9
+FROM rockylinux:9.0
 
 RUN dnf -y install \
         rpm-build \

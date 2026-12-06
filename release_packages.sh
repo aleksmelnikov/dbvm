@@ -6,7 +6,7 @@
 # Build and package selected DBVM targets from pkg/native/docker/targets.sh.
 #
 # Examples:
-#   ./release_packages.sh --version 7.3.0 --release 1 --jobs 4
+#   ./release_packages.sh --version 7.3.0 --release 1
 #   ./release_packages.sh --version 7.3.0 --release 1 --group certified
 #   ./release_packages.sh --version 7.3.0 --release 1 --target redos8
 #
@@ -15,7 +15,7 @@
 #   ./release_packages.sh --version 7.3.0 --release "1.g${sha}"
 #
 # --version and --release are required.
-# --jobs is optional; when set, it is passed to the compile stage as -j N.
+# --jobs is optional; without it, the compile stage uses all available cores.
 # --skip-compile packages the existing staging and requires one target.
 #
 # Packages are written under target/packages; the subdirectories are
@@ -62,8 +62,8 @@ Targets:
 $(for entry in "${TARGETS[@]}"; do printf '  %s\n' "${entry%%|*}"; done)
 
 Groups:
-  base       Rocky Linux 9, Debian 12
-  certified  RED OS 8, Astra Linux 1.8.7
+  base       Rocky Linux 9/10, Debian 12/13
+  certified  RED OS 8/7.3, Astra Linux 1.7/1.8
   release    base + certified (default)
   rpm        all RPM targets
   deb        all DEB targets

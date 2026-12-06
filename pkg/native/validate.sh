@@ -9,7 +9,7 @@
 #   ./pkg/native/validate.sh --version 7.3.0 --release 1
 #   ./pkg/native/validate.sh --version 7.3.0 --release 1 --group certified
 #   ./pkg/native/validate.sh --version 7.3.0 --release 1 --target redos8
-#   ./pkg/native/validate.sh --version 7.3.0 --release 1 --target astra1.8.7
+#   ./pkg/native/validate.sh --version 7.3.0 --release 1 --target astra1.8
 #   ./pkg/native/validate.sh --version 7.3.0 --release 1 --group base
 #
 # Test another build of the same OS:
@@ -69,8 +69,8 @@ Targets:
 $(for entry in "${TARGETS[@]}"; do printf '  %s\n' "${entry%%|*}"; done)
 
 Groups:
-  base       Rocky Linux 9, Debian 12
-  certified  RED OS 8, Astra Linux 1.8.7
+  base       Rocky Linux 9/10, Debian 12/13
+  certified  RED OS 8/7.3, Astra Linux 1.7/1.8
   release    base + certified (default)
   rpm        all RPM targets
   deb        all DEB targets

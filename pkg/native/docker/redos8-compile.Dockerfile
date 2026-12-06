@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
 # redos8-compile.Dockerfile
-FROM registry.red-soft.ru/ubi8/ubi:8.0.3-261201
+FROM registry.red-soft.ru/ubi8/ubi:8.0.3-260922-amd64
 
 RUN dnf -y install \
         gcc \

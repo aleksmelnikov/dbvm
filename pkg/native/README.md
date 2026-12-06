@@ -45,25 +45,31 @@ contains `build.sh` and `pkg/`.
 
 - Docker.
 - A source tree with `3rdparty/`.
-- Network access for the package images (`rockylinux:9`,
-  `registry.red-soft.ru/ubi8/ubi:8.0.3-261201`, `debian:12`,
-  `registry.astralinux.ru/astra/ubi18:1.8.7`).
+- Network access for the package images (`rockylinux:9.0`, `rockylinux/rockylinux:10.0`,
+  `registry.red-soft.ru/ubi8/ubi:8.0.3-260922-amd64`,
+  `registry.red-soft.ru/ubi7/ubi:7.3.7-260907`, `debian:12.0`, `debian:13.0`,
+  `registry.astralinux.ru/astra/ubi17:1.7.1-mg13.1.2`,
+  `registry.astralinux.ru/astra/ubi18:1.8.1`).
 
 ## 2. Quick start
 
 Build and package all targets from the repository root:
 
 ```bash
-./release_packages.sh --version 7.3.0 --release 1 --jobs 4
+./release_packages.sh --version 7.3.0 --release 1
 ```
 
 The script runs, in table order, one compile and one package stage per
 target. Current targets:
 
 1. Rocky Linux 9: compile, then RPM.
-2. RED OS 8: compile, then RPM.
-3. Debian 12: compile, then DEB.
-4. Astra Linux 1.8.7: compile, then DEB.
+2. Rocky Linux 10: compile, then RPM.
+3. RED OS 8: compile, then RPM.
+4. RED OS 7.3: compile, then RPM.
+5. Debian 12: compile, then DEB.
+6. Debian 13: compile, then DEB.
+7. Astra Linux 1.7: compile, then DEB.
+8. Astra Linux 1.8: compile, then DEB.
 
 The target metadata is defined in `pkg/native/docker/targets.sh`: image
 tags, Dockerfiles, output subdirectory, RPM dist tag, Debian release tag,
@@ -84,9 +90,13 @@ Packages are written to `<source>/target/packages`:
 
 ```text
 <source>/target/packages/rpm/el9/
+<source>/target/packages/rpm/el10/
 <source>/target/packages/rpm/red80/
+<source>/target/packages/rpm/red73/
 <source>/target/packages/deb/debian12/
-<source>/target/packages/deb/astra1.8.7/
+<source>/target/packages/deb/debian13/
+<source>/target/packages/deb/astra1.7/
+<source>/target/packages/deb/astra1.8/
 ```
 
 The order matters: every compile stage rewrites `altipkgdir_server` and
@@ -101,13 +111,14 @@ and [2.2 Package stage](#22-package-stage), which are described below.
 This is the first step of `release_packages.sh`, run once per target:
 
 ```bash
-./pkg/native/docker/docker_compile.sh --target rocky9 --jobs 4
-./pkg/native/docker/docker_compile.sh --target debian12 --jobs 4
+./pkg/native/docker/docker_compile.sh --target rocky9
+./pkg/native/docker/docker_compile.sh --target debian12
 ```
 
 The script builds the compile image, mounts the source tree at `/dbvm`
-read-write, runs `./build.sh`, then `make dist_server dist_client`. It produces,
-in the source tree root:
+read-write, runs `./build.sh`, then `make dist_server dist_client`. Without
+`--jobs`, `build.sh` uses all available cores; pass `--jobs N` only to limit
+parallelism. It produces, in the source tree root:
 
 ```text
 <source>/altipkgdir_server
@@ -178,12 +189,20 @@ Output (relative to the source tree):
 ```text
 <source>/target/packages/rpm/el9/dbvm-server-<version>-<release>.el9.x86_64.rpm
 <source>/target/packages/rpm/el9/dbvm-client-<version>-<release>.el9.x86_64.rpm
+<source>/target/packages/rpm/el10/dbvm-server-<version>-<release>.el10.x86_64.rpm
+<source>/target/packages/rpm/el10/dbvm-client-<version>-<release>.el10.x86_64.rpm
 <source>/target/packages/rpm/red80/dbvm-server-<version>-<release>.red80.x86_64.rpm
 <source>/target/packages/rpm/red80/dbvm-client-<version>-<release>.red80.x86_64.rpm
+<source>/target/packages/rpm/red73/dbvm-server-<version>-<release>.el7.x86_64.rpm
+<source>/target/packages/rpm/red73/dbvm-client-<version>-<release>.el7.x86_64.rpm
 <source>/target/packages/deb/debian12/dbvm-server_<version>-<release>+deb12_amd64.deb
 <source>/target/packages/deb/debian12/dbvm-client_<version>-<release>+deb12_amd64.deb
-<source>/target/packages/deb/astra1.8.7/dbvm-server_<version>-<release>+astra1.8.7_amd64.deb
-<source>/target/packages/deb/astra1.8.7/dbvm-client_<version>-<release>+astra1.8.7_amd64.deb
+<source>/target/packages/deb/debian13/dbvm-server_<version>-<release>+deb13_amd64.deb
+<source>/target/packages/deb/debian13/dbvm-client_<version>-<release>+deb13_amd64.deb
+<source>/target/packages/deb/astra1.7/dbvm-server_<version>-<release>+astra1.7_amd64.deb
+<source>/target/packages/deb/astra1.7/dbvm-client_<version>-<release>+astra1.7_amd64.deb
+<source>/target/packages/deb/astra1.8/dbvm-server_<version>-<release>+astra1.8_amd64.deb
+<source>/target/packages/deb/astra1.8/dbvm-client_<version>-<release>+astra1.8_amd64.deb
 ```
 
 The Debian package version includes the target release tag, for example
@@ -405,7 +424,7 @@ Start the container from the source tree root:
 docker run --rm -it \
     --name dbvm-rpm \
     -v <source>/target/packages/rpm/el9:/pkgs:ro \
-    rockylinux:9
+    rockylinux:9.0
 ```
 
 Inside the container, install both packages:
@@ -430,7 +449,7 @@ docker run --rm -it \
     --name dbvm-redos \
     --entrypoint /bin/bash \
     -v <source>/target/packages/rpm/red80:/pkgs:ro \
-    registry.red-soft.ru/ubi8/ubi:8.0.3-261201
+    registry.red-soft.ru/ubi8/ubi:8.0.3-260922-amd64
 ```
 
 Inside the container, the RPM install and inspection commands are the same as
@@ -444,7 +463,7 @@ Start the container from the source tree root:
 docker run --rm -it \
     --name dbvm-deb \
     -v <source>/target/packages/deb/debian12:/pkgs:ro \
-    debian:12
+    debian:12.0
 ```
 
 Inside the container:
@@ -463,15 +482,15 @@ dpkg -L dbvm-server
 dpkg -L dbvm-client
 ```
 
-For Astra Linux 1.8.7, use the Astra image and the `deb/astra1.8.7` package
+For Astra Linux 1.8, use the Astra image and the `deb/astra1.8` package
 directory:
 
 ```bash
 docker run --rm -it \
     --name dbvm-astra \
     --entrypoint /bin/bash \
-    -v <source>/target/packages/deb/astra1.8.7:/pkgs:ro \
-    registry.astralinux.ru/astra/ubi18:1.8.7
+    -v <source>/target/packages/deb/astra1.8:/pkgs:ro \
+    registry.astralinux.ru/astra/ubi18:1.8.1
 ```
 
 Inside the container, the DEB install and inspection commands are the same as
@@ -632,7 +651,7 @@ runs a sysdba query, a client TCP query and an SSL query.
 
 ```bash
 ./pkg/native/validate.sh --version 7.3.0 --release 1 --target redos8
-./pkg/native/validate.sh --version 7.3.0 --release 1 --target astra1.8.7
+./pkg/native/validate.sh --version 7.3.0 --release 1 --target astra1.8
 ./pkg/native/validate.sh --version 7.3.0 --release 1 --group certified
 ```
 
