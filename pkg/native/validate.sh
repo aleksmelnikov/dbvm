@@ -69,7 +69,7 @@ Targets:
 $(for entry in "${TARGETS[@]}"; do printf '  %s\n' "${entry%%|*}"; done)
 
 Groups:
-  base       Rocky Linux 9/10, Debian 12/13
+  base       Rocky Linux 9/10, Debian 12/13, Ubuntu 24.04
   certified  RED OS 8/7.3, Astra Linux 1.7/1.8
   release    base + certified (default)
   rpm        all RPM targets

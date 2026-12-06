@@ -48,6 +48,7 @@ contains `build.sh` and `pkg/`.
 - Network access for the package images (`rockylinux:9.0`, `rockylinux/rockylinux:10.0`,
   `registry.red-soft.ru/ubi8/ubi:8.0.3-260922-amd64`,
   `registry.red-soft.ru/ubi7/ubi:7.3.7-260907`, `debian:12.0`, `debian:13.0`,
+  `ubuntu:noble-20240423`,
   `registry.astralinux.ru/astra/ubi17:1.7.1-mg13.1.2`,
   `registry.astralinux.ru/astra/ubi18:1.8.1`).
 
@@ -68,8 +69,9 @@ target. Current targets:
 4. RED OS 7.3: compile, then RPM.
 5. Debian 12: compile, then DEB.
 6. Debian 13: compile, then DEB.
-7. Astra Linux 1.7: compile, then DEB.
-8. Astra Linux 1.8: compile, then DEB.
+7. Ubuntu 24.04 LTS: compile, then DEB.
+8. Astra Linux 1.7: compile, then DEB.
+9. Astra Linux 1.8: compile, then DEB.
 
 The target metadata is defined in `pkg/native/docker/targets.sh`: image
 tags, Dockerfiles, output subdirectory, RPM dist tag, Debian release tag,
@@ -95,6 +97,7 @@ Packages are written to `<source>/target/packages`:
 <source>/target/packages/rpm/red73/
 <source>/target/packages/deb/debian12/
 <source>/target/packages/deb/debian13/
+<source>/target/packages/deb/ubuntu24/
 <source>/target/packages/deb/astra1.7/
 <source>/target/packages/deb/astra1.8/
 ```
@@ -199,6 +202,8 @@ Output (relative to the source tree):
 <source>/target/packages/deb/debian12/dbvm-client_<version>-<release>+deb12_amd64.deb
 <source>/target/packages/deb/debian13/dbvm-server_<version>-<release>+deb13_amd64.deb
 <source>/target/packages/deb/debian13/dbvm-client_<version>-<release>+deb13_amd64.deb
+<source>/target/packages/deb/ubuntu24/dbvm-server_<version>-<release>+ubuntu24_amd64.deb
+<source>/target/packages/deb/ubuntu24/dbvm-client_<version>-<release>+ubuntu24_amd64.deb
 <source>/target/packages/deb/astra1.7/dbvm-server_<version>-<release>+astra1.7_amd64.deb
 <source>/target/packages/deb/astra1.7/dbvm-client_<version>-<release>+astra1.7_amd64.deb
 <source>/target/packages/deb/astra1.8/dbvm-server_<version>-<release>+astra1.8_amd64.deb
@@ -482,6 +487,20 @@ dpkg -L dbvm-server
 dpkg -L dbvm-client
 ```
 
+For Ubuntu 24.04 LTS, use the Ubuntu image and the `deb/ubuntu24` package
+directory:
+
+```bash
+docker run --rm -it \
+    --name dbvm-ubuntu \
+    --entrypoint /bin/bash \
+    -v <source>/target/packages/deb/ubuntu24:/pkgs:ro \
+    ubuntu:noble-20240423
+```
+
+Inside the container, the DEB install and inspection commands are the same as
+for Debian 12.
+
 For Astra Linux 1.8, use the Astra image and the `deb/astra1.8` package
 directory:
 
@@ -652,6 +671,7 @@ runs a sysdba query, a client TCP query and an SSL query.
 ```bash
 ./pkg/native/validate.sh --version 7.3.0 --release 1 --target redos8
 ./pkg/native/validate.sh --version 7.3.0 --release 1 --target astra1.8
+./pkg/native/validate.sh --version 7.3.0 --release 1 --target ubuntu24
 ./pkg/native/validate.sh --version 7.3.0 --release 1 --group certified
 ```
 

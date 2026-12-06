@@ -26,6 +26,7 @@ TARGETS=(
     'redos7|RED OS 7.3|rpm|dbvm-compile:redos7|redos7-compile.Dockerfile|dbvm-pkg:redos7|redos7-pkg.Dockerfile|rpm/red73|el7||certified,rpm,release|registry.red-soft.ru/ubi7/ubi:7.3.7-260907'
     'debian12|Debian 12|deb|dbvm-compile:debian12|debian12-compile.Dockerfile|dbvm-pkg:debian12|debian12-pkg.Dockerfile|deb/debian12||deb12|base,deb,release|debian:12.0'
     'debian13|Debian 13|deb|dbvm-compile:debian13|debian13-compile.Dockerfile|dbvm-pkg:debian13|debian13-pkg.Dockerfile|deb/debian13||deb13|base,deb,release|debian:13.0'
+    'ubuntu24|Ubuntu 24.04 LTS|deb|dbvm-compile:ubuntu24|ubuntu24-compile.Dockerfile|dbvm-pkg:ubuntu24|ubuntu24-pkg.Dockerfile|deb/ubuntu24||ubuntu24|base,deb,release|ubuntu:noble-20240423'
     'astra1.7|Astra Linux 1.7|deb|dbvm-compile:astra1.7|astra1.7-compile.Dockerfile|dbvm-pkg:astra1.7|astra1.7-pkg.Dockerfile|deb/astra1.7||astra1.7|certified,deb,release|registry.astralinux.ru/astra/ubi17:1.7.1-mg13.1.2'
     'astra1.8|Astra Linux 1.8|deb|dbvm-compile:astra1.8|astra1.8-compile.Dockerfile|dbvm-pkg:astra1.8|astra1.8-pkg.Dockerfile|deb/astra1.8||astra1.8|certified,deb,release|registry.astralinux.ru/astra/ubi18:1.8.1'
 )
