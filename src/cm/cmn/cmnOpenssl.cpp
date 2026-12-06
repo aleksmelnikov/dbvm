@@ -104,6 +104,11 @@ IDE_RC cmnOpenssl::initialize()
     IDE_TEST_RAISE(mFuncs.SSL_set_quiet_shutdown == NULL, ERR_DLSYM_LIBSSL);
 
     *(void**)&mFuncs.SSL_get1_peer_certificate = idlOS::dlsym(mSslHandle, "SSL_get1_peer_certificate");
+    if (mFuncs.SSL_get1_peer_certificate == NULL)
+    {
+        /* OpenSSL 1.1.x provides the non-owning variant only. */
+        *(void**)&mFuncs.SSL_get1_peer_certificate = idlOS::dlsym(mSslHandle, "SSL_get_peer_certificate");
+    }
     IDE_TEST_RAISE(mFuncs.SSL_get1_peer_certificate == NULL, ERR_DLSYM_LIBSSL);
 
     *(void**)&mFuncs.SSL_get_verify_result = idlOS::dlsym(mSslHandle, "SSL_get_verify_result");

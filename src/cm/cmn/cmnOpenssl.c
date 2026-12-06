@@ -106,6 +106,11 @@ ACI_RC cmnOpensslInitialize(cmnOpenssl **aOpenssl)
     ACI_TEST_RAISE(sOpenssl->mFuncs.SSL_set_quiet_shutdown == NULL, ERR_DLSYM_LIBSSL);
 
     *(void**)&sOpenssl->mFuncs.SSL_get1_peer_certificate = acpDlSym(&sOpenssl->mSslHandle, "SSL_get1_peer_certificate");
+    if (sOpenssl->mFuncs.SSL_get1_peer_certificate == NULL)
+    {
+        /* OpenSSL 1.1.x provides the non-owning variant only. */
+        *(void**)&sOpenssl->mFuncs.SSL_get1_peer_certificate = acpDlSym(&sOpenssl->mSslHandle, "SSL_get_peer_certificate");
+    }
     ACI_TEST_RAISE(sOpenssl->mFuncs.SSL_get1_peer_certificate == NULL, ERR_DLSYM_LIBSSL);
 
     *(void**)&sOpenssl->mFuncs.SSL_get_verify_result = acpDlSym(&sOpenssl->mSslHandle, "SSL_get_verify_result");
