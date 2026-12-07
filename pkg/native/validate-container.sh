@@ -109,7 +109,7 @@ run_checked() {
 }
 
 dbvm_create() {
-    su -s /bin/bash - dbvm <<'EOF'
+    su - dbvm <<'EOF'
 set -e
 source /etc/profile.d/dbvm.sh
 cd "$ALTIBASE_HOME"
@@ -118,7 +118,7 @@ EOF
 }
 
 dbvm_start() {
-    su -s /bin/bash - dbvm <<'EOF'
+    su - dbvm <<'EOF'
 set -e
 source /etc/profile.d/dbvm.sh
 cd "$ALTIBASE_HOME"
@@ -127,7 +127,7 @@ EOF
 }
 
 dbvm_stop() {
-    su -s /bin/bash - dbvm <<'EOF'
+    su - dbvm <<'EOF'
 set -e
 source /etc/profile.d/dbvm.sh
 cd "$ALTIBASE_HOME"
@@ -136,7 +136,7 @@ EOF
 }
 
 dbvm_sysdba_query() {
-    su -s /bin/bash - dbvm <<'EOF'
+    su - dbvm <<'EOF'
 set -e
 source /etc/profile.d/dbvm.sh
 printf 'select 1 from dual;\nexit;\n' | \
@@ -145,7 +145,7 @@ EOF
 }
 
 dbvm_client_query() {
-    su -s /bin/bash - dbvm <<EOF
+    su - dbvm <<EOF
 set -e
 source /etc/profile.d/dbvm-client.sh
 cd "\$ALTIBASE_HOME"
@@ -158,7 +158,7 @@ EOF
 }
 
 dbvm_ssl_query() {
-    su -s /bin/bash - dbvm <<EOF
+    su - dbvm <<EOF
 set -e
 source /etc/profile.d/dbvm-client.sh
 cd "\$ALTIBASE_HOME"

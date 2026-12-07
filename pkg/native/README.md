@@ -260,9 +260,12 @@ The client component:
 
 ### 3.2 Runtime user and ownership
 
-The server package creates the `dbvm` user and group. RPM applies the final
-ownership and modes from `%attr` during unpack; DEB applies them in
-`postinst`.
+The server package creates the `dbvm` user and group. The user is a regular
+account with home `/home/dbvm` and shell `/bin/bash`. No password is set by
+default: root can use `su - dbvm`, or set one with `passwd dbvm`. Package
+upgrades do not modify an existing user's home, shell or password. RPM
+applies the final ownership and modes from `%attr` during unpack; DEB applies
+them in `postinst`.
 
 The server home directory itself is owned by `dbvm`: Altibase `isql -sysdba`
 compares the caller UID with the owner of `$ALTIBASE_HOME`. Binaries and
@@ -308,6 +311,7 @@ The server unit is `/usr/lib/systemd/system/dbvm.service`. It runs as `dbvm` and
 uses:
 
 ```ini
+Environment=HOME=/home/dbvm
 Environment=ALTIBASE_HOME=/usr/lib/dbvm/7.3/server
 Environment=LD_LIBRARY_PATH=/usr/lib/dbvm/7.3/server/lib
 EnvironmentFile=-/etc/dbvm/dbvm.env
@@ -526,7 +530,7 @@ cat /etc/profile.d/dbvm-client.sh
 ls -l /etc/dbvm/7.3/server
 ls -l /etc/dbvm/7.3/client
 
-su -s /bin/bash - dbvm -c '
+su - dbvm -c '
     source /etc/profile.d/dbvm.sh
     echo "$ALTIBASE_HOME"
     command -v isql
@@ -565,7 +569,7 @@ Run as `dbvm`, create the database, start it and query it through the server
 `isql`:
 
 ```bash
-su -s /bin/bash - dbvm
+su - dbvm
 source /etc/profile.d/dbvm.sh
 cd "$ALTIBASE_HOME"
 
@@ -586,7 +590,7 @@ exit
 The same server steps as one command:
 
 ```bash
-su -s /bin/bash - dbvm -c '
+su - dbvm -c '
     source /etc/profile.d/dbvm.sh
     cd "$ALTIBASE_HOME"
 
@@ -609,7 +613,7 @@ su -s /bin/bash - dbvm -c '
 Start the database created in 6.4 and query it through the client package:
 
 ```bash
-su -s /bin/bash - dbvm
+su - dbvm
 source /etc/profile.d/dbvm-client.sh
 cd "$ALTIBASE_HOME"
 
@@ -633,7 +637,7 @@ exit
 The same client steps as one command:
 
 ```bash
-su -s /bin/bash - dbvm -c '
+su - dbvm -c '
     source /etc/profile.d/dbvm-client.sh
     cd "$ALTIBASE_HOME"
 
@@ -734,7 +738,7 @@ controlled by the mode of the target.
 
 | Account | Type | Created by | Used for |
 |---|---|---|---|
-| `dbvm` | system user | server package | Runs the server; home `/var/lib/dbvm`; shell `/sbin/nologin` |
+| `dbvm` | regular user | server package | Runs the server; home `/home/dbvm`; shell `/bin/bash` |
 | `dbvm` | group | server package; client package if absent | DBA group on server hosts; client-tool access group on client hosts |
 
 ### A.2 Server package

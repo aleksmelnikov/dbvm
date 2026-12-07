@@ -7,7 +7,7 @@ set -e
 
 case "$1" in
     configure)
-        getent group dbvm >/dev/null 2>&1 || groupadd -r dbvm
+        getent group dbvm >/dev/null 2>&1 || groupadd dbvm
 
         install -d -m 0750 -o root -g dbvm \
             /usr/lib/dbvm \

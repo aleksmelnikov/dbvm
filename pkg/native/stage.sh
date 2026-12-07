@@ -274,6 +274,7 @@ Type=forking
 GuessMainPID=yes
 User=dbvm
 Group=dbvm
+Environment=HOME=/home/dbvm
 Environment=ALTIBASE_HOME=${home_dir}
 Environment=LD_LIBRARY_PATH=${home_dir}/lib
 EnvironmentFile=-/etc/dbvm/dbvm.env
@@ -285,6 +286,8 @@ TimeoutStopSec=120
 LimitNOFILE=65536
 Restart=on-failure
 RestartSec=5
+# server stop shuts down altibase with status 255; it is a normal stop.
+SuccessExitStatus=255
 
 [Install]
 WantedBy=multi-user.target
@@ -294,6 +297,9 @@ EOF
 #!/bin/sh
 # DBVM environment. Access is limited to members of the dbvm group.
 if id -nG 2>/dev/null | grep -qw dbvm; then
+    if [ -r /etc/dbvm/dbvm.env ]; then
+        . /etc/dbvm/dbvm.env
+    fi
     export ALTIBASE_HOME="${home_dir}"
     case ":\$LD_LIBRARY_PATH:" in
         *":\$ALTIBASE_HOME/lib:"*) ;;

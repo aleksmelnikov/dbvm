@@ -88,9 +88,34 @@ cp -a "%{pkgroot}/%{component}/." "%{buildroot}/"
 
 %if "%{component}" == "server"
 %pre
-getent group dbvm >/dev/null 2>&1 || groupadd -r dbvm
-getent passwd dbvm >/dev/null 2>&1 || \
-    useradd -r -g dbvm -d /var/lib/dbvm -s /sbin/nologin -c "DBVM" dbvm
+getent group dbvm >/dev/null 2>&1 || groupadd dbvm
+
+if ! getent passwd dbvm >/dev/null 2>&1; then
+    useradd -m -d /home/dbvm -s /bin/bash -g dbvm -c "DBVM" dbvm
+fi
+
+dbvm_home=$(getent passwd dbvm | cut -d: -f6)
+if [ "$dbvm_home" = "/home/dbvm" ]; then
+    install -d -m 0750 -o dbvm -g dbvm /home/dbvm
+    if [ ! -e /home/dbvm/.bashrc ]; then
+        if [ -f /etc/skel/.bashrc ]; then
+            cp /etc/skel/.bashrc /home/dbvm/.bashrc
+        else
+            : > /home/dbvm/.bashrc
+        fi
+        chown dbvm:dbvm /home/dbvm/.bashrc || :
+    fi
+    if ! grep -q '/etc/profile.d/dbvm.sh' /home/dbvm/.bashrc 2>/dev/null; then
+        cat >> /home/dbvm/.bashrc <<'EOF'
+
+# DBVM environment
+if [ -f /etc/profile.d/dbvm.sh ]; then
+    . /etc/profile.d/dbvm.sh
+fi
+EOF
+        chown dbvm:dbvm /home/dbvm/.bashrc || :
+    fi
+fi
 
 %post
 install -d -m 0750 -o dbvm -g dbvm \
@@ -131,7 +156,7 @@ echo "Run 'source /etc/profile.d/dbvm.sh' or re-login to update the environment.
 
 %if "%{component}" == "client"
 %pre
-getent group dbvm >/dev/null 2>&1 || groupadd -r dbvm
+getent group dbvm >/dev/null 2>&1 || groupadd dbvm
 
 %post
 echo "Run 'source /etc/profile.d/dbvm-client.sh' or re-login to update the environment."
