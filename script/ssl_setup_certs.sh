@@ -3,7 +3,7 @@
 # Copyright (c) 2026 DBVM (dbvm.com). All rights reserved.
 #
 # Setup / cleanup SSL certificates and config for the Altibase server,
-# following doc/ssl-certificates.md (variant B: own CA + signed server &
+# following docs/ssl-certificates.md (variant B: own CA + signed server &
 # client certificates with mutual authentication).
 #
 # Usage:

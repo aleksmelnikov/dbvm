@@ -11,7 +11,7 @@
 #
 # Requires: a built project, and an already created database ($ALTIBASE_HOME/dbs).
 # Certificates/key pair must exist under # $ALTIBASE_HOME/cert and 
-# the CA under $SCRIPT_DIR/cert-ca (see doc/ssl-certificates.md).
+# the CA under $SCRIPT_DIR/cert-ca (see docs/ssl-certificates.md).
 #
 # Note: SSL_ENABLE=1 and SSL_CLIENT_AUTHENTICATION=1 are expected in
 # $ALTIBASE_HOME/conf/altibase.properties so that mutual authentication
