@@ -1,0 +1,212 @@
+site_name: DBVM documentation
+docs_dir: docs
+site_dir: site
+use_directory_urls: false
+
+theme:
+  name: material
+  language: ru
+  logo: dbvm-logo.png
+  features:
+    - navigation.sections
+    - navigation.top
+    - content.code.copy
+
+extra_css:
+  - css/extra.css
+
+markdown_extensions:
+  - admonition
+  - tables
+  - toc:
+      permalink: true
+
+exclude_docs: |
+  AGENTS.md
+  legacy/
+
+nav:
+  - "Русский":
+      - "Обзор": ru/README.md
+      - "Учебники":
+          - "Обзор": ru/tutorials/README.md
+          - "Быстрый старт": ru/tutorials/quick-start.md
+          - "Работа в isql": ru/tutorials/isql.md
+          - "Первая база": ru/tutorials/first-database.md
+          - "Первые запросы": ru/tutorials/queries.md
+          - "Транзакции и видимость": ru/tutorials/transactions.md
+          - "Импорт и экспорт данных": ru/tutorials/import-export.md
+          - "Первый бэкап": ru/tutorials/backup-restore.md
+          - "Dblink": ru/tutorials/dblink.md
+          - "Репликация двух баз": ru/tutorials/replication.md
+      - "Руководства":
+          - "Обзор": ru/how-to/README.md
+          - "Установка": ru/how-to/install.md
+          - "Конфигурирование": ru/how-to/configure.md
+          - "Настройка системного окружения": ru/how-to/system-environment.md
+          - "Резервное копирование и восстановление": ru/how-to/backup-restore.md
+          - "Репликация": ru/how-to/replication.md
+          - "Database Link": ru/how-to/dblink.md
+          - "Миграция с Oracle": ru/how-to/migration-oracle.md
+          - "Настройка производительности": ru/how-to/performance-tuning.md
+          - "Мониторинг": ru/how-to/monitoring.md
+          - "Диагностика проблем": ru/how-to/troubleshooting.md
+      - "Справочник":
+          - "Обзор": ru/reference/README.md
+          - "SQL":
+              - "Обзор": ru/reference/sql/README.md
+              - "Типы данных": ru/reference/sql/data-types.md
+              - "DDL": ru/reference/sql/ddl.md
+              - "DML": ru/reference/sql/dml.md
+              - "SELECT": ru/reference/sql/select.md
+              - "DCL": ru/reference/sql/dcl.md
+              - "PSM": ru/reference/sql/psm.md
+              - "Пространственные данные": ru/reference/sql/spatial.md
+          - "Конфигурация": ru/reference/configuration.md
+          - "Словарь данных": ru/reference/data-dictionary.md
+          - "Коды ошибок": ru/reference/error-codes.md
+          - "Глоссарий": ru/reference/glossary.md
+          - "Утилиты":
+              - "Обзор": ru/reference/utilities/README.md
+              - "aexport": ru/reference/utilities/aexport.md
+              - "aku": ru/reference/utilities/aku.md
+              - "altiAudit": ru/reference/utilities/alti-audit.md
+              - "altibase": ru/reference/utilities/altibase.md
+              - "altiComp": ru/reference/utilities/alti-comp.md
+              - "altierr": ru/reference/utilities/alti-err.md
+              - "altiMon": ru/reference/utilities/alti-mon.md
+              - "altipasswd": ru/reference/utilities/alti-passwd.md
+              - "altiProfile": ru/reference/utilities/alti-profile.md
+              - "altiwrap": ru/reference/utilities/altiwrap.md
+              - "awrite": ru/reference/utilities/awrite.md
+              - "checkServer": ru/reference/utilities/check-server.md
+              - "dumpbi": ru/reference/utilities/dumpbi.md
+              - "dumpct": ru/reference/utilities/dumpct.md
+              - "dumpdb": ru/reference/utilities/dumpdb.md
+              - "dumpddf": ru/reference/utilities/dumpddf.md
+              - "dumpla": ru/reference/utilities/dumpla.md
+              - "dumplf": ru/reference/utilities/dumplf.md
+              - "dumptrc": ru/reference/utilities/dumptrc.md
+              - "iloader": ru/reference/utilities/iloader.md
+              - "isql": ru/reference/utilities/isql.md
+              - "killCheckServer": ru/reference/utilities/kill-check-server.md
+              - "server": ru/reference/utilities/server.md
+          - "Драйверы":
+              - "Обзор": ru/reference/drivers/README.md
+              - "JDBC": ru/reference/drivers/jdbc.md
+              - "ODBC": ru/reference/drivers/odbc.md
+              - "CLI": ru/reference/drivers/cli.md
+              - "C Interface": ru/reference/drivers/c-api.md
+              - "Прекомпилятор": ru/reference/drivers/precompiler.md
+          - "Интеграции":
+              - "Обзор": ru/reference/integrations/README.md
+              - "Adapter for Oracle": ru/reference/integrations/oracle-adapter.md
+              - "Hadoop Connector": ru/reference/integrations/hadoop.md
+              - "SSL/TLS": ru/reference/integrations/ssl-tls.md
+          - "Протокол":
+              - "Обзор": ru/reference/protocol/README.md
+              - "Форматы кадров": ru/reference/protocol/frames.md
+              - "Опкоды": ru/reference/protocol/opcodes.md
+      - "Архитектура и устройство":
+          - "Обзор": ru/explanation/README.md
+          - "Архитектура": ru/explanation/architecture.md
+          - "Хранение данных": ru/explanation/storage.md
+          - "MVCC и транзакции": ru/explanation/mvcc.md
+          - "Бэкап и восстановление": ru/explanation/backup-recovery.md
+          - "Репликация": ru/explanation/replication.md
+          - "Запуск и останов базы данных": ru/explanation/startup-shutdown.md
+          - "In-memory пространства": ru/explanation/memory-tablespaces.md
+          - "Протокол": ru/explanation/protocol.md
+      - "Примечания к релизам": ru/release-notes/README.md
+  - "English":
+      - "Overview": en/README.md
+      - "Tutorials":
+          - "Overview": en/tutorials/README.md
+          - "Quick start": en/tutorials/quick-start.md
+          - "Working in isql": en/tutorials/isql.md
+          - "First database": en/tutorials/first-database.md
+          - "First queries": en/tutorials/queries.md
+          - "Transactions and visibility": en/tutorials/transactions.md
+          - "Import and export": en/tutorials/import-export.md
+          - "First backup": en/tutorials/backup-restore.md
+          - "Dblink": en/tutorials/dblink.md
+          - "Replication of two databases": en/tutorials/replication.md
+      - "How-to guides":
+          - "Overview": en/how-to/README.md
+          - "Installation": en/how-to/install.md
+          - "Configuration": en/how-to/configure.md
+          - "System environment setup": en/how-to/system-environment.md
+          - "Backup and restore": en/how-to/backup-restore.md
+          - "Replication": en/how-to/replication.md
+          - "Database Link": en/how-to/dblink.md
+          - "Oracle migration": en/how-to/migration-oracle.md
+          - "Performance tuning": en/how-to/performance-tuning.md
+          - "Monitoring": en/how-to/monitoring.md
+          - "Troubleshooting": en/how-to/troubleshooting.md
+      - "Reference":
+          - "Overview": en/reference/README.md
+          - "SQL":
+              - "Overview": en/reference/sql/README.md
+              - "Data types": en/reference/sql/data-types.md
+              - "DDL": en/reference/sql/ddl.md
+              - "DML": en/reference/sql/dml.md
+              - "SELECT": en/reference/sql/select.md
+              - "DCL": en/reference/sql/dcl.md
+              - "PSM": en/reference/sql/psm.md
+              - "Spatial data": en/reference/sql/spatial.md
+          - "Configuration": en/reference/configuration.md
+          - "Data dictionary": en/reference/data-dictionary.md
+          - "Error codes": en/reference/error-codes.md
+          - "Glossary": en/reference/glossary.md
+          - "Utilities":
+              - "Overview": en/reference/utilities/README.md
+              - "aexport": en/reference/utilities/aexport.md
+              - "aku": en/reference/utilities/aku.md
+              - "altiAudit": en/reference/utilities/alti-audit.md
+              - "altibase": en/reference/utilities/altibase.md
+              - "altiComp": en/reference/utilities/alti-comp.md
+              - "altierr": en/reference/utilities/alti-err.md
+              - "altiMon": en/reference/utilities/alti-mon.md
+              - "altipasswd": en/reference/utilities/alti-passwd.md
+              - "altiProfile": en/reference/utilities/alti-profile.md
+              - "altiwrap": en/reference/utilities/altiwrap.md
+              - "awrite": en/reference/utilities/awrite.md
+              - "checkServer": en/reference/utilities/check-server.md
+              - "dumpbi": en/reference/utilities/dumpbi.md
+              - "dumpct": en/reference/utilities/dumpct.md
+              - "dumpdb": en/reference/utilities/dumpdb.md
+              - "dumpddf": en/reference/utilities/dumpddf.md
+              - "dumpla": en/reference/utilities/dumpla.md
+              - "dumplf": en/reference/utilities/dumplf.md
+              - "dumptrc": en/reference/utilities/dumptrc.md
+              - "iloader": en/reference/utilities/iloader.md
+              - "isql": en/reference/utilities/isql.md
+              - "killCheckServer": en/reference/utilities/kill-check-server.md
+              - "server": en/reference/utilities/server.md
+          - "Drivers":
+              - "Overview": en/reference/drivers/README.md
+              - "JDBC": en/reference/drivers/jdbc.md
+              - "ODBC": en/reference/drivers/odbc.md
+              - "CLI": en/reference/drivers/cli.md
+              - "C Interface": en/reference/drivers/c-api.md
+              - "Precompiler": en/reference/drivers/precompiler.md
+          - "Integrations":
+              - "Overview": en/reference/integrations/README.md
+              - "Oracle adapter": en/reference/integrations/oracle-adapter.md
+              - "Hadoop Connector": en/reference/integrations/hadoop.md
+              - "SSL/TLS": en/reference/integrations/ssl-tls.md
+          - "Protocol":
+              - "Overview": en/reference/protocol/README.md
+              - "Frame formats": en/reference/protocol/frames.md
+              - "Opcodes": en/reference/protocol/opcodes.md
+      - "Architecture and internals":
+          - "Overview": en/explanation/README.md
+          - "Architecture": en/explanation/architecture.md
+          - "Storage": en/explanation/storage.md
+          - "MVCC and transactions": en/explanation/mvcc.md
+          - "Backup and recovery": en/explanation/backup-recovery.md
+          - "Replication": en/explanation/replication.md
+          - "Database startup and shutdown": en/explanation/startup-shutdown.md
+          - "Memory tablespaces": en/explanation/memory-tablespaces.md
+          - "Protocol": en/explanation/protocol.md
+      - "Release notes": en/release-notes/README.md

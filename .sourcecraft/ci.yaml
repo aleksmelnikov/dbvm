@@ -1,0 +1,28 @@
+on:
+  push:
+    - workflows: [build-docs]
+      filter:
+        branches: [main]
+        paths:
+          - "docs/**"
+          - "mkdocs.yml"
+          - ".sourcecraft/ci.yaml"
+
+workflows:
+  build-docs:
+    tasks:
+      - name: build-docs
+        cubes:
+          - name: build-and-publish
+            image: python:3.12-slim
+            script:
+              - apt-get update && apt-get install -y --no-install-recommends git
+              - pip install --no-cache-dir mkdocs-material
+              - mkdocs build
+              - git config --global user.name "SourceCraft CI"
+              - git config --global user.email "ci@sourcecraft.dev"
+              - git config --global --add safe.directory "$PWD"
+              - git checkout -B gh-pages
+              - git add -f site
+              - "git commit -m 'docs: publish'"
+              - git push origin gh-pages -f
