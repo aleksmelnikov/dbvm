@@ -15,6 +15,11 @@ theme:
 extra_css:
   - css/extra.css
 
+copyright: Copyright © 2026 DBVM (dbvm.com)
+
+extra:
+  generator: false
+
 markdown_extensions:
   - admonition
   - tables
