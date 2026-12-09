@@ -3,6 +3,11 @@
   display: none !important;
 }
 
+/* The header already shows the site name; do not repeat it in the sidebar. */
+.md-nav--primary > .md-nav__title[for="__drawer"] {
+  display: none;
+}
+
 /* Typography: smaller body text and headings. */
 .md-typeset {
   font-size: 15px;
