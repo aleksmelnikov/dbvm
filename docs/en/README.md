@@ -9,7 +9,8 @@ follows it.
 ## Sections
 
 The documentation follows [Diátaxis](https://diataxis.fr/): each section
-answers a different user question and is not mixed with the others.
+answers a distinct question from the user, so they do not duplicate each
+other.
 
 - [Tutorials](tutorials/README.md) — "teach me": step-by-step learning from
   scratch.
