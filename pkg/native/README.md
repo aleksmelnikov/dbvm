@@ -30,8 +30,13 @@ contains `build.sh` and `pkg/`.
    - [6.4 Server package check](#64-server-package-check)
    - [6.5 Client package check](#65-client-package-check)
    - [6.6 Automated validation](#66-automated-validation)
-7. [Known notes](#7-known-notes)
-8. [License](#8-license)
+7. [Demo container](#7-demo-container)
+   - [7.1 Building the image](#71-building-the-image)
+   - [7.2 Running the container](#72-running-the-container)
+   - [7.3 Environment variables](#73-environment-variables)
+   - [7.4 Verification and cleanup](#74-verification-and-cleanup)
+8. [Known notes](#8-known-notes)
+9. [License](#9-license)
 
 - [Appendix A. Installed permissions](#appendix-a-installed-permissions)
   - [A.1 Users and groups](#a1-users-and-groups)
@@ -704,13 +709,198 @@ run ends with:
 VALIDATION OK: target=<target> format=<rpm|deb>
 ```
 
-## 7. Known notes
+## 7. Demo container
+
+The demo container is built from the native packages and
+`pkg/native/docker/demo-entrypoint.sh`. The entrypoint creates the database
+on first start, optionally runs a SQL file, and keeps the server in the
+foreground. It does not use systemd; the server runs as the `dbvm` user.
+
+For compatibility with the reference demo image, the image also provides an
+`altibase` account with the same UID and the `/home/altibase` layout:
+`set_altibase.env`, `altibase_home` and `backup_dir`. The tutorial commands
+that use `-u altibase` and source `/home/altibase/set_altibase.env` therefore
+keep working. A headless JRE is installed, database links are enabled, and
+AUTO_COMMIT is disabled as in the reference image.
+
+The database is created inside the container under
+`/var/lib/dbvm/<version>/server`. No volume is required. The data disappears
+when the container is removed.
+
+### 7.1 Building the image
+
+Build the packages for the required target first:
+
+```bash
+./pkg/native/docker/docker_compile.sh --target ubuntu24
+./release_packages.sh --version 7.3.0 --release 1 \
+    --target ubuntu24 --skip-compile
+```
+
+The repository provides `pkg/native/docker/demo.Dockerfile`. It accepts
+`BASE_IMAGE`, `PACKAGES_DIR` and `PACKAGE_FORMAT`.
+
+For DEB, the defaults are Ubuntu 24.04 and `deb/ubuntu24`:
+
+```bash
+docker build -f pkg/native/docker/demo.Dockerfile \
+    -t dbvm-demo:ubuntu24 .
+```
+
+The explicit form:
+
+```bash
+docker build -f pkg/native/docker/demo.Dockerfile \
+    --build-arg BASE_IMAGE=ubuntu:noble-20240423 \
+    --build-arg PACKAGES_DIR=target/packages/deb/ubuntu24 \
+    --build-arg PACKAGE_FORMAT=deb \
+    -t dbvm-demo:ubuntu24 .
+```
+
+For RPM:
+
+```bash
+docker build -f pkg/native/docker/demo.Dockerfile \
+    --build-arg BASE_IMAGE=rockylinux:9.0 \
+    --build-arg PACKAGES_DIR=target/packages/rpm/el9 \
+    --build-arg PACKAGE_FORMAT=rpm \
+    -t dbvm-demo:rocky9 .
+```
+
+`PACKAGES_DIR` is relative to the build context (`.`), not to the Dockerfile.
+The Dockerfile copies `pkg/native/docker/demo-entrypoint.sh` into the image.
+If the build context is not the source tree root, pass that root as the last
+argument.
+
+### 7.2 Running the container
+
+`MODE=daemon` is the default:
+
+```bash
+docker run -d --name dbvm-demo \
+    -p 20300:20300 \
+    dbvm-demo:ubuntu24
+```
+
+Wait for startup:
+
+```bash
+docker logs -f dbvm-demo
+```
+
+The entrypoint prints:
+
+```text
+[dbvm-entrypoint] server is ready on port 20300
+```
+
+To run a SQL file after database creation:
+
+```bash
+docker run -d --name dbvm-demo \
+    -p 20300:20300 \
+    -v "$PWD/demo.sql:/demo/init.sql:ro" \
+    -e FILE=/demo/init.sql \
+    dbvm-demo:ubuntu24
+```
+
+`FILE` is executed on every `daemon` and `shell` start, so its SQL should be
+idempotent. The entrypoint opens the file as root and passes it to `isql`
+through standard input; the `dbvm` user does not need read permission on the
+mounted file. If the entrypoint itself runs as `dbvm`, the file must be
+readable by `dbvm`.
+
+`MODE=isql` starts the server and opens an interactive `isql` session:
+
+```bash
+docker run --rm -it --name dbvm-demo-isql \
+    -e MODE=isql \
+    dbvm-demo:ubuntu24
+```
+
+The tutorial form uses the compatibility account:
+
+```bash
+docker run --rm -it --name dbvm-demo-isql \
+    -u altibase \
+    -e MODE=isql \
+    dbvm-demo:ubuntu24
+```
+
+`MODE=shell` starts the server and opens a shell for `dbvm`:
+
+```bash
+docker run --rm -it --name dbvm-demo-shell \
+    -e MODE=shell \
+    dbvm-demo:ubuntu24
+```
+
+### 7.3 Environment variables
+
+| Variable | Default | Description |
+|---|---|---|
+| `MODE` | `daemon` | `daemon`, `isql` or `shell` |
+| `FILE` | empty | SQL file executed after database creation |
+| `USER_ID` | `sys` | user for `FILE` and `isql` |
+| `USER_PASSWD` | `manager` | password for `USER_ID` |
+| `DB_SIZE` | `10` | initial database size in MB |
+| `DB_CHARSET` | `UTF8` | database character set |
+| `NATIONAL_CHARSET` | `UTF8` | national character set |
+| `MASTER_REP_PORT` | empty | sets `REPLICATION_PORT_NO` before startup |
+| `ALTIBASE_HOME` | `/home/altibase/altibase_home` | server home (symlink to the package tree) |
+
+`DB_SIZE`, `DB_CHARSET` and `NATIONAL_CHARSET` are used only when the
+database is created. If `USER_ID` is not `sys`, the entrypoint creates that
+user after the initial database creation.
+
+`MASTER_REP_PORT` is written to `REPLICATION_PORT_NO` in
+`altibase.properties` before the database is created or started. The
+replication tutorial uses this variable. The reference image's
+`MODE=replication` is not ported; the tutorial uses `MODE=daemon` and creates
+the replication manually.
+
+### 7.4 Verification and cleanup
+
+Check the server from inside the container:
+
+```bash
+docker exec dbvm-demo bash -c \
+    "printf 'select 1 from dual;\nquit;\n' > /tmp/q.sql; chmod 644 /tmp/q.sql"
+
+docker exec dbvm-demo su - dbvm -c \
+    'isql -s 127.0.0.1 -port 20300 -u sys -p manager -silent -f /tmp/q.sql'
+```
+
+The tutorial-compatible form is:
+
+```bash
+docker exec dbvm-demo bash -lc \
+    'source /home/altibase/set_altibase.env; isql -s 127.0.0.1 -port 20300 -u sys -p manager -silent -f /tmp/q.sql'
+```
+
+Expected result:
+
+```text
+1 row selected.
+```
+
+Stop and remove the container:
+
+```bash
+docker stop dbvm-demo
+docker rm dbvm-demo
+```
+
+The demo entrypoint does not use a volume. Data is stored inside the
+container and is lost on `docker rm`.
+
+## 8. Known notes
 
 - `3rdparty/SmartSSD/libsdm.so` is a PPC64 big-endian library. RPM builds use
   a strip wrapper that skips this file; DEB excludes it from `dpkg-shlibdeps`.
   The file is intentionally kept.
 
-## 8. License
+## 9. License
 
 The build and packaging scripts, Dockerfiles and documentation in this
 directory are licensed under AGPLv3. Installed maintainer scripts follow
