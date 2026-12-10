@@ -44,6 +44,7 @@ docker_error_exit() {
 TARGET=${TARGETS[0]%%|*}
 SOURCE=$(CDPATH= cd -- "$HERE/../../.." && pwd)
 JOBS=
+REUSE_IMAGES=no
 
 while [ "$#" -gt 0 ]; do
     case "$1" in
@@ -61,6 +62,10 @@ while [ "$#" -gt 0 ]; do
             [ "$#" -ge 2 ] || docker_error_exit "option $1 requires an argument"
             JOBS=$2
             shift 2
+            ;;
+        --reuse-images)
+            REUSE_IMAGES=yes
+            shift
             ;;
         -h|--help)
             usage
@@ -112,7 +117,11 @@ if [ -n "$JOBS" ]; then
     COMPILE_ARGS="-j $JOBS"
 fi
 
-docker build -t "$TAG" -f "$DOCKERFILE" "$HERE"
+if [ "$REUSE_IMAGES" = "yes" ] && docker image inspect "$TAG" >/dev/null 2>&1; then
+    echo "Reusing existing compile image: $TAG"
+else
+    docker build -t "$TAG" -f "$DOCKERFILE" "$HERE"
+fi
 
 docker run --rm \
     --tmpfs /tmp:rw,exec,nosuid,size=4g,mode=1777 \

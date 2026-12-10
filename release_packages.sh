@@ -37,6 +37,7 @@ VERSION=
 RELEASE=
 JOBS=
 SKIP_COMPILE=no
+REUSE_IMAGES=no
 SELECTED_TARGETS=()
 SELECTED_GROUPS=()
 
@@ -56,6 +57,7 @@ Options:
   --group GROUP       target group: base, certified, release, rpm, deb, all
                       may be repeated or comma-separated (default: release)
   --skip-compile      package existing staging; requires one target
+  --reuse-images      reuse existing compile/package images
   -h, --help          show this help
 
 Targets:
@@ -112,6 +114,10 @@ while [ "$#" -gt 0 ]; do
                 esac
             done
             shift 2
+            ;;
+        --reuse-images)
+            REUSE_IMAGES=yes
+            shift
             ;;
         --skip-compile)
             SKIP_COMPILE=yes
@@ -187,11 +193,14 @@ for entry in "${selected[@]}"; do
 
     if [ "$SKIP_COMPILE" = "no" ]; then
         echo "==> ${target_name}: compile"
+        compile_args=(--target "$target_key")
         if [ -n "$JOBS" ]; then
-            "$COMPILE" --target "$target_key" --jobs "$JOBS"
-        else
-            "$COMPILE" --target "$target_key"
+            compile_args+=(--jobs "$JOBS")
         fi
+        if [ "$REUSE_IMAGES" = "yes" ]; then
+            compile_args+=(--reuse-images)
+        fi
+        "$COMPILE" "${compile_args[@]}"
     else
         echo "==> ${target_name}: compile skipped"
     fi
@@ -202,8 +211,12 @@ for entry in "${selected[@]}"; do
     esac
 
     echo "==> ${target_name}: ${label}"
-    "$PACKAGE" --target "$target_key" --format "$target_format" \
-        --version "$VERSION" --release "$RELEASE"
+    package_args=(--target "$target_key" --format "$target_format" \
+        --version "$VERSION" --release "$RELEASE")
+    if [ "$REUSE_IMAGES" = "yes" ]; then
+        package_args+=(--reuse-images)
+    fi
+    "$PACKAGE" "${package_args[@]}"
 done
 
 echo "Packages written to ${ROOT}/target/packages"

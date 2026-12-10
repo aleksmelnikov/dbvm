@@ -36,6 +36,9 @@ $(for entry in "${TARGETS[@]}"; do printf '  %s\n' "${entry%%|*}"; done)
 Required:
   --version  upstream product version, for example 7.3.0
   --release  package revision, for example 1
+
+Options:
+  --reuse-images reuse existing package images instead of rebuilding them
 EOF
 }
 
@@ -50,6 +53,7 @@ SOURCE=$(CDPATH= cd -- "$HERE/../../.." && pwd)
 PACKAGES_DIR="$SOURCE/target/packages"
 VERSION=
 RELEASE=
+REUSE_IMAGES=no
 
 while [ "$#" -gt 0 ]; do
     case "$1" in
@@ -82,6 +86,10 @@ while [ "$#" -gt 0 ]; do
             [ "$#" -ge 2 ] || docker_error_exit "option $1 requires an argument"
             RELEASE=$2
             shift 2
+            ;;
+        --reuse-images)
+            REUSE_IMAGES=yes
+            shift
             ;;
         -h|--help)
             usage
@@ -152,7 +160,11 @@ fi
 make_image() {
     local tag=$1
     local dockerfile=$2
-    docker build -t "$tag" -f "$dockerfile" "$HERE"
+    if [ "$REUSE_IMAGES" = "yes" ] && docker image inspect "$tag" >/dev/null 2>&1; then
+        echo "Reusing existing package image: $tag"
+    else
+        docker build -t "$tag" -f "$dockerfile" "$HERE"
+    fi
 }
 
 found=0
