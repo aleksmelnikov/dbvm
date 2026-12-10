@@ -15,6 +15,8 @@ contains `build.sh` and `pkg/`.
 2. [Quick start](#2-quick-start)
    - [2.1 Compile stage](#21-compile-stage)
    - [2.2 Package stage](#22-package-stage)
+   - [2.3 Release bundle](#23-release-bundle)
+   - [2.4 Release upload](#24-release-upload)
 3. [Package installation](#3-package-installation)
    - [3.1 Installed package layout](#31-installed-package-layout)
    - [3.2 Runtime user and ownership](#32-runtime-user-and-ownership)
@@ -221,6 +223,98 @@ version collisions if packages for several Debian releases are kept together.
 
 These are build artifacts, not installed files; they are not under
 `ALTIBASE_HOME`.
+
+### 2.3 Release bundle
+
+`release-bundle.sh` collects the packages from `target/packages` into one
+flat release directory:
+
+```bash
+./pkg/native/release-bundle.sh --version 7.3.0
+```
+
+The release defaults to `1.g<short-git-hash>` and the output directory to
+`release/<version>-<release>`. The directory contains:
+
+```text
+release/<version>-<release>/
+├── *.rpm, *.deb          all packages, without subdirectories
+├── SHA256SUMS            checksums for the flat package set
+├── MANIFEST.txt          version, release, commit, package count, targets
+├── RELEASE_NOTES.md      release description
+└── release-upload.sh     upload helper
+```
+
+Packages are copied by default; `--hardlink` uses hard links instead.
+
+Options:
+
+```text
+--version VERSION   required, for example 7.3.0
+--release RELEASE   default: 1.g<short-git-hash>
+--output DIR        default: release/<version>-<release>
+--copy              copy packages (default)
+--hardlink          use hard links
+--force             replace an existing release directory
+```
+
+`--force` removes the target directory only if it already contains
+`MANIFEST.txt`, so it will not delete an arbitrary directory by mistake.
+
+Verify the bundle:
+
+```bash
+cd release/7.3.0-1.g<hash>
+sha256sum -c SHA256SUMS
+```
+
+### 2.4 Release upload
+
+The generated `release-upload.sh` uploads the flat asset set to GitHub and
+SourceCraft. Dry-run is the default:
+
+```bash
+cd release/7.3.0-1.g<hash>
+./release-upload.sh --all
+```
+
+Upload for real:
+
+```bash
+./release-upload.sh --all --apply
+```
+
+The script checks `SHA256SUMS`, validates the local and remote Git tag, and
+applies the platform size limits before creating anything:
+
+- GitHub: 2 GB per asset;
+- SourceCraft: 100 MB per asset and 1 GB total for release assets in the
+  organization.
+
+A tag must exist locally and on the target remote before `--apply`:
+
+```bash
+git tag -f v7.3.0-1.g<hash> <commit>
+git push github v7.3.0-1.g<hash>
+git push origin v7.3.0-1.g<hash>
+```
+
+Requirements:
+
+- GitHub CLI `gh` authenticated against the GitHub repository;
+- SourceCraft CLI `src` authenticated and updated;
+- `git` access to both remotes.
+
+Repository names and tag-check remotes can be overridden with `GH_REPO`,
+`SC_REPO`, `GH_REMOTE` and `SC_REMOTE`. If the release directory is outside
+the Git work tree, set `DBVM_REPO_ROOT` to the repository root.
+
+Upload only one platform:
+
+```bash
+./release-upload.sh --github --apply
+./release-upload.sh --sourcecraft --apply
+```
 
 ## 3. Package installation
 
