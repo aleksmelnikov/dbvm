@@ -2,33 +2,71 @@
   <img src="docs/dbvm-logo.png" alt="Logo">
 </p>
 
-> ⭐ Stars = motivation to do more and better. Thank you!
+<p align="center">
+  <b>English</b> · <a href="README.ru.md">Русский</a>
+</p>
 
-Other languages: [English](README.md) | [Russian](README.ru.md)
+# DBVM
 
-DBVM is a general-purpose relational DBMS built on the foundation of Altibase Community Edition. The project combines a reliable architecture with modern improvements.
+A general-purpose relational DBMS with hybrid on-disk and in-memory data
+storage, Oracle-compatible SQL and a PL/SQL-compatible procedural language PSM.
 
-Key features of DBVM (Altibase CE):
-- disk tablespaces: System, Temporary, Undo, Users,
-- memory tablespaces (IN-MEMORY feature),
-- buffer cache,
-- query cache,
-- MVCC (Multi-Version Concurrency Control),
-- ACID,
-- SQL-92 support,
-- architecturally, functionally and syntactically (commands) similar to the Oracle Database:
-[Altibase/Oracle Comparison](https://docs.altibase.com/pages/viewpage.action?pageId=16875638),
-[ORACLE to ALTIBASE Conversion Guide](https://docs.altibase.com/display/arch/ORACLE+to+ALTIBASE+Conversion+Guide).
+## Key Features
 
-> Donations are welcome to ETH `0x176080a4074AAf0792d32cA8eE94777070668C7E`, BTC `bc1qlk93dac9q23uk09vzmfa5204a5jc3wdcy6cf3k`, SOL `8dXF6kNCWf4KPSP3J49i4KNz4SgypPJ4Zbmd1xrxq3xN`.
+- **Hybrid storage.** Keep hot data in memory and the bulk of data on disk.
+  Both models work within a single server.
+- **Oracle-compatible SQL.** Familiar SQL constructs and an architecture
+  close to Oracle simplify application migration and teamwork.
+- **PL/SQL-compatible PSM.** Stored procedures, functions, triggers, packages,
+  cursors, exception handling and dynamic SQL.
+- **Support for standard packages** `DBMS_*`, `STANDARD`, `SYS_*`, `UTL_*`.
+- **MVCC and ACID.** Concurrent access without excessive locking and
+  transactional data integrity.
+- **Replication and Database Link.** Data exchange between DBVM instances and
+  access to remote databases through a single SQL interface.
+- **Open source.** DBVM is developed as an open fork of Altibase Community
+  Edition.
 
+## Limitations and Specifics
 
-## Install from Sources
-* **Fedora**: Detailed build instructions are available in [INSTALL.Fedora.md](INSTALL.Fedora.md).
+- The project develops Oracle-compatible syntax and PL/SQL-compatible PSM to
+  make application migration and the use of team skills easier.
+  However, full compatibility is not guaranteed.
 
-## Licensing
+## Quick Start
 
-This project is licensed under the terms specified in the [COPYING.readme](COPYING.readme) file.
+- Quick start: [RU](https://aleksmelnikov.github.io/dbvm/ru/tutorials/quick-start.html) /
+  [EN](https://aleksmelnikov.github.io/dbvm/en/tutorials/quick-start.html).
+- Quick start (mirror): [RU](https://dbvmcom.sourcecraft.site/dbvm/ru/tutorials/quick-start.html) /
+  [EN](https://dbvmcom.sourcecraft.site/dbvm/en/tutorials/quick-start.html).
 
----
-*Note: Historical README from the original project can be found in [README-orig.md](docs/legacy/README-orig.md) for reference only.*
+## Documentation
+
+- DBVM documentation: [RU](https://aleksmelnikov.github.io/dbvm/ru/index.html) /
+  [EN](https://aleksmelnikov.github.io/dbvm/en/index.html) — tutorials, guides,
+  reference manual and architecture description.
+- DBVM documentation (mirror): [RU](https://dbvmcom.sourcecraft.site/dbvm/ru/reference/index.html) /
+  [EN](https://dbvmcom.sourcecraft.site/dbvm/en/reference/index.html).
+- [Installing from packages](pkg/native/README.md) — building RPM/DEB
+  packages, installation and verification.
+- [Building from source](INSTALL.Fedora.md) — environment setup and build
+  on Fedora.
+- The historical README of the original project is available in
+  [docs/legacy/README-orig.md](docs/legacy/README-orig.md) for reference only.
+
+## License
+
+Licensing terms and the list of licenses are provided in [COPYING.readme](COPYING.readme).
+
+## Contributing
+
+Issues, suggestions and pull requests are welcome. If you want to help,
+start with [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Donations
+
+The development of the project can be supported:
+
+- ETH: `0x176080a4074AAf0792d32cA8eE94777070668C7E`
+- BTC: `bc1qlk93dac9q23uk09vzmfa5204a5jc3wdcy6cf3k`
+- SOL: `8dXF6kNCWf4KPSP3J49i4KNz4SgypPJ4Zbmd1xrxq3xN`
