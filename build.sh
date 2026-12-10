@@ -190,6 +190,15 @@ build_dep() (
 
     # Configuration and Compilation
     "$conf_script" --prefix="${dep_install_directory}" $extra_flags
+
+    # Flex 2.5.35 includes system headers only when STDC_HEADERS is defined.
+    # The bundled configure (autoconf 2.69) does not define it, and Clang 22
+    # treats the resulting implicit declarations as errors.
+    if [ "$name" = "flex" ] && [ -f config.h ]; then
+        grep -q '^#define STDC_HEADERS 1' config.h || \
+            printf '\n#define STDC_HEADERS 1\n' >> config.h
+    fi
+
     make -j"${jobs}" ${sync_opt}
     make "$install_target"
 
