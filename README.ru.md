@@ -15,6 +15,57 @@ Oracle-совместимым SQL и PL/SQL-совместимым процед�
   <img src="docs/dbvm-hybrid-storage.png" alt="Гибридное хранение DBVM: память и диск" width="640">
 </p>
 
+## Как устроен гибрид: память и диск в одном запросе
+
+В DBVM in-memory таблицы — это не кэш дисковых страниц: данные в памяти и на диске хранятся по-разному и имеют разную внутреннюю организацию структур данных и индексов.
+
+| Тип табличного пространства | Назначение и хранение | Журналирование и checkpoint | После перезапуска сервера |
+|---|---|---|---|
+| **Memory** (`SYS_TBS_MEM_DATA`, `CREATE MEMORY TABLESPACE`) | Таблицы и индексы в оперативной памяти без буферного пула; минимальные задержки | Redo-журнал и checkpoint-образы | Данные восстанавливаются по checkpoint-образам и redo-журналу |
+| **Disk** (`SYS_TBS_DISK_DATA`, `CREATE DISK TABLESPACE`) | Классическое страничное хранение данных в файлах на диске через буферный пул | Redo-журнал, undo и контрольные точки | Данные восстанавливаются по файлам данных и redo-журналу |
+| **Volatile** (`CREATE VOLATILE TABLESPACE`) | In-memory пространства для временных таблиц; без checkpoint-образов | Redo-журналирование и checkpoint не ведутся; undo обеспечивает `ROLLBACK` в транзакции | Данные очищаются |
+
+На уровне SQL memory- и disk-таблицы доступны единообразно для приложения. Их можно объединять в одном JOIN, изменять в рамках одной ACID-транзакции (с MVCC: out-place для таблиц памяти и in-place с undo для дисковых таблиц) и обрабатывать в одной хранимой процедуре. Volatile-таблицы предназначены для временных данных и подчиняются ограничениям временных таблиц.
+
+## Пример работы: объединяем память и диск
+
+Ниже приведён пример: таблица активных пользовательских сессий в памяти и справочник пользователей на диске.
+
+```sql
+-- 1. Создаем таблицу активных сессий в оперативной памяти
+CREATE TABLE active_sessions (
+    session_id    BIGINT PRIMARY KEY,
+    user_id       INTEGER NOT NULL,
+    last_activity DATE
+) TABLESPACE SYS_TBS_MEM_DATA;
+
+CREATE INDEX idx_active_sessions_user_id ON active_sessions(user_id) TABLESPACE SYS_TBS_MEM_DATA;
+
+-- 2. Создаем справочник пользователей на диске
+CREATE TABLE users (
+    user_id      INTEGER PRIMARY KEY,
+    username     VARCHAR(64) NOT NULL
+) TABLESPACE SYS_TBS_DISK_DATA;
+
+-- 3. Заполняем тестовыми данными
+INSERT INTO users VALUES (101, 'alex_dev');
+INSERT INTO active_sessions VALUES (9001, 101, SYSDATE);
+COMMIT;
+
+-- 4. Выполняем обычный JOIN между таблицей в памяти и таблицей на диске
+SELECT s.session_id, u.username, s.last_activity
+  FROM active_sessions s
+  JOIN users u ON s.user_id = u.user_id;
+```
+
+Результат выполнения запроса:
+
+```text
+SESSION_ID | USERNAME  | LAST_ACTIVITY
+-----------+-----------+--------------
+9001       | alex_dev  | 24-DEC-2026
+```
+
 ## Ключевые возможности
 
 - **Гибридное хранение.** Горячие данные можно держать в памяти, а основной

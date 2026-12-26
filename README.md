@@ -15,6 +15,57 @@ storage, Oracle-compatible SQL and a PL/SQL-compatible procedural language PSM.
   <img src="docs/dbvm-hybrid-storage.png" alt="DBVM hybrid storage: in-memory and disk" width="640">
 </p>
 
+## How the hybrid works: memory and disk in one query
+
+In DBVM, in-memory tables are not a cache of disk pages: data in memory and on disk is stored differently and has a different internal organization of data structures and indexes.
+
+| Tablespace type | Purpose and storage | Logging and checkpoint | After server restart |
+|---|---|---|---|
+| **Memory** (`SYS_TBS_MEM_DATA`, `CREATE MEMORY TABLESPACE`) | Tables and indexes in RAM without a buffer pool; minimal latency | Redo log and checkpoint images | Data is recovered from checkpoint images and the redo log |
+| **Disk** (`SYS_TBS_DISK_DATA`, `CREATE DISK TABLESPACE`) | Classic page-based storage in files on disk through a buffer pool | Redo log, undo, and checkpoints | Data is recovered from data files and the redo log |
+| **Volatile** (`CREATE VOLATILE TABLESPACE`) | In-memory spaces for temporary tables; no checkpoint images | No redo logging or checkpoints; undo supports `ROLLBACK` within a transaction | Data is cleared |
+
+At the SQL level, memory and disk tables are exposed uniformly to the application. They can be joined in a single JOIN, modified within a single ACID transaction (with MVCC: out-place for memory tables and in-place with undo for disk tables), and processed in a single stored procedure. Volatile tables are intended for temporary data and are subject to the restrictions of temporary tables.
+
+## Example: joining memory and disk
+
+Here is an example: a table of active user sessions in memory and a user directory on disk.
+
+```sql
+-- 1. Create a table of active sessions in RAM
+CREATE TABLE active_sessions (
+    session_id    BIGINT PRIMARY KEY,
+    user_id       INTEGER NOT NULL,
+    last_activity DATE
+) TABLESPACE SYS_TBS_MEM_DATA;
+
+CREATE INDEX idx_active_sessions_user_id ON active_sessions(user_id) TABLESPACE SYS_TBS_MEM_DATA;
+
+-- 2. Create a user directory on disk
+CREATE TABLE users (
+    user_id      INTEGER PRIMARY KEY,
+    username     VARCHAR(64) NOT NULL
+) TABLESPACE SYS_TBS_DISK_DATA;
+
+-- 3. Insert test data
+INSERT INTO users VALUES (101, 'alex_dev');
+INSERT INTO active_sessions VALUES (9001, 101, SYSDATE);
+COMMIT;
+
+-- 4. Run a regular JOIN between the in-memory table and the on-disk table
+SELECT s.session_id, u.username, s.last_activity
+  FROM active_sessions s
+  JOIN users u ON s.user_id = u.user_id;
+```
+
+Result:
+
+```text
+SESSION_ID | USERNAME  | LAST_ACTIVITY
+-----------+-----------+--------------
+9001       | alex_dev  | 24-DEC-2026
+```
+
 ## Key Features
 
 - **Hybrid storage.** Keep hot data in memory and the bulk of data on disk.
