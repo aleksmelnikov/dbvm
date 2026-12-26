@@ -11,6 +11,10 @@
 A general-purpose relational DBMS with hybrid on-disk and in-memory data
 storage, Oracle-compatible SQL and a PL/SQL-compatible procedural language PSM.
 
+<p align="center">
+  <img src="docs/dbvm-hybrid-storage.png" alt="DBVM hybrid storage: in-memory and disk" width="640">
+</p>
+
 ## Key Features
 
 - **Hybrid storage.** Keep hot data in memory and the bulk of data on disk.
