@@ -11,11 +11,11 @@
 A general-purpose relational DBMS with hybrid on-disk and in-memory data
 storage, Oracle-compatible SQL and a PL/SQL-compatible procedural language PSM.
 
-<p align="center">
-  <img src="docs/dbvm-hybrid-storage.png" alt="DBVM hybrid storage: in-memory and disk" width="640">
-</p>
+## How the hybrid works: memory data and disk data in one query
 
-## How the hybrid works: memory and disk in one query
+<p align="center">
+  <img src="docs/dbvm-tablespaces.png" alt="DBVM tablespaces: Memory, Disk and Volatile" width="900">
+</p>
 
 In DBVM, in-memory tables are not a cache of disk pages: data in memory and on disk is stored differently and has a different internal organization of data structures and indexes.
 
@@ -27,7 +27,7 @@ In DBVM, in-memory tables are not a cache of disk pages: data in memory and on d
 
 At the SQL level, memory and disk tables are exposed uniformly to the application. They can be joined in a single JOIN, modified within a single ACID transaction (with MVCC: out-place for memory tables and in-place with undo for disk tables), and processed in a single stored procedure. Volatile tables are intended for temporary data and are subject to the restrictions of temporary tables.
 
-## Example: joining memory and disk
+## Example: joining memory data and disk data
 
 Here is an example: a table of active user sessions in memory and a user directory on disk.
 
