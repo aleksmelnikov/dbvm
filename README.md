@@ -23,7 +23,7 @@ In DBVM, in-memory tables are not a cache of disk pages: data in memory and on d
 |---|---|---|---|
 | **Memory** (`SYS_TBS_MEM_DATA`, `CREATE MEMORY TABLESPACE`) | Tables and indexes in RAM without a buffer pool; minimal latency | Redo log and checkpoint images | Data is recovered from checkpoint images and the redo log |
 | **Disk** (`SYS_TBS_DISK_DATA`, `CREATE DISK TABLESPACE`) | Classic page-based storage in files on disk through a buffer pool | Redo log, undo, and checkpoints | Data is recovered from data files and the redo log |
-| **Volatile** (`CREATE VOLATILE TABLESPACE`) | In-memory spaces for temporary tables; no checkpoint images | No redo logging or checkpoints; undo supports `ROLLBACK` within a transaction | Data is cleared |
+| **Volatile** (`CREATE VOLATILE TABLESPACE`) | In-memory spaces for temporary tables; no checkpoint images | No redo logging or checkpoints; out-place MVCC in RAM supports `ROLLBACK` within a transaction | Data is cleared |
 
 At the SQL level, memory and disk tables are exposed uniformly to the application. They can be joined in a single JOIN, modified within a single ACID transaction (with MVCC: out-place for memory tables and in-place with undo for disk tables), and processed in a single stored procedure. Volatile tables are intended for temporary data and are subject to the restrictions of temporary tables.
 
