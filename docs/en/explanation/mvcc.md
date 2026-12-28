@@ -140,7 +140,7 @@ DBVM supports three isolation levels:
 |---|---|---|---|---|
 | `READ COMMITTED` | New for each statement | Row read locks are not held | May change | Possible |
 | `REPEATABLE READ` | New for each statement | Read rows are held until completion | Re-reading already read rows is protected by locks | Possible |
-| `SERIALIZABLE` | One per transaction | Table `S` lock | Does not change | Excluded |
+| `SERIALIZABLE` | New for each statement | Table `S` lock | Does not change within a read table | Excluded within a read table |
 
 The level is set for a session or transaction:
 
@@ -159,9 +159,12 @@ completes, so re-reading them returns the same versions and a competing write
 waits. The `View SCN` is refreshed for every statement: rows newly committed by
 other transactions become visible.
 
-`SERIALIZABLE` uses a table read lock `S`: the table, not individual rows, is
-locked for the duration of the read. This excludes phantoms but reduces
-concurrency: a change to the table waits for the reading transaction to finish.
+`SERIALIZABLE` also gets a new `View SCN` for each statement, but holds a table
+read lock `S` until the transaction completes: the table, not individual rows,
+is locked for reading. This excludes phantoms in a table the transaction has
+already read, but reduces concurrency: a change to that table waits for the
+reading transaction to finish. Other tables read later can show changes
+committed after the transaction began.
 
 `SELECT ... FOR UPDATE` reads the current version and locks the selected rows
 until `COMMIT` or `ROLLBACK`. This form does not rely on the snapshot to protect

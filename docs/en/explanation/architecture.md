@@ -878,7 +878,8 @@ it.
 DBVM supports the following isolation levels:
 
 - `READ COMMITTED` — reads a consistent version as of the statement;
-- `REPEATABLE READ` — repeated reads in a transaction return the same result;
+- `REPEATABLE READ` — repeated reads of already read rows return the same
+  result; rows newly committed by other transactions may become visible;
 - `SERIALIZABLE` — transactions behave as if executed sequentially.
 
 The isolation level is set for a session or transaction. By default,
